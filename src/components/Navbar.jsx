@@ -17,6 +17,8 @@ import { IoBookSharp } from "react-icons/io5";
 
 // import logo from "../assets/logo/image-removebg-preview (6).png"
 import useNavbarData from '../NewResellar/Hooks/useNavbarData'
+import { useAuth } from '../NewResellar/Context/MyContext'
+import useWishlist from '../NewResellar/Hooks/useWishlist'
 
 const navLinks = [
   { name: 'Home', path: '/', Icon: HiHome },
@@ -144,13 +146,15 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [query, setQuery] = useState('')
-  const [cartCount] = useState(3)   // replace with real cart state
-  const [wishCount] = useState(1)   // replace with real wishlist state
+  const [cartCount] = useState(3)
+  const [wishCount] = useState(1)
   const location = useLocation()
   const navigate = useNavigate()
   const fileRef = useRef(null)
 
   const { logo, logoLoading } = useNavbarData()
+  const { currentUserLoading, currentUser } = useAuth();
+  const { wishlist, isLoading: loadingWishlist } = useWishlist(currentUser?.email);
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 12)
@@ -171,9 +175,6 @@ export default function Navbar() {
     <>
       {/* ── Navbar ── */}
       <motion.nav
-        initial={{ y: -90, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className={` z-50 transition-all duration-300
           ${scrolled
             ? 'bg-white/90 backdrop-blur-2xl shadow-lg shadow-green-500/5 border-b border-green-500/10'
@@ -209,7 +210,7 @@ export default function Navbar() {
             {/* ══ RIGHT: Icons (desktop) ══ */}
             <div className="hidden md:flex items-center gap-1.5 lg:gap-2 flex-shrink-0">
               <GlowBtn IconOutline={BsBag} IconFilled={BsBagFill} to="/cart" label="Cart" badge={cartCount} />
-              <GlowBtn IconOutline={BsHeart} IconFilled={BsHeartFill} to="/wishlist" label="Wishlist" badge={wishCount} />
+              <GlowBtn IconOutline={BsHeart} IconFilled={BsHeartFill} to="/wishlist" label="Wishlist" badge={loadingWishlist ? 0 : wishlist?.length} />
               <GlowBtn IconOutline={BsPerson} IconFilled={BsPersonFill} to="/account" label="Account" />
 
               {/* CTA */}
