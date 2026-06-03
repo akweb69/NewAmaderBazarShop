@@ -76,6 +76,9 @@
   }
   html {
     scroll-behavior: smooth;
+    max-width: 1700px;
+    overflow-x: hidden;
+    overflow-y: scroll;
   }
 }
 

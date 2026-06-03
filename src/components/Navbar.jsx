@@ -177,7 +177,7 @@ export default function Navbar() {
       <motion.nav
         className={` z-50 transition-all duration-300
           ${scrolled
-            ? 'bg-white/90 backdrop-blur-2xl shadow-lg shadow-green-500/5 border-b border-green-500/10'
+            ? 'bg-white/95 backdrop-blur-2xl '
             : 'bg-white'
           }`}
       >

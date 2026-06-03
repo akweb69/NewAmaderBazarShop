@@ -30,7 +30,7 @@ const HomePageLayout = () => {
 
                     {/* Top Navbar */}
                     {showNavbar && (
-                        <div className="sticky top-0 z-40 bg-[#0a0a0b]/90 backdrop-blur-md border-b border-[#1f1f23]">
+                        <div className="sticky top-0 z-40 bg-[#0a0a0b]/90 backdrop-blur-md ]">
                             <Navbar />
                         </div>
                     )}
