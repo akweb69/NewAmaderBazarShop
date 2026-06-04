@@ -47,11 +47,19 @@ const ProductSection = () => {
     }, [pageNumber]);
 
     return (
-        <div className="mx-4 mb-4 text-gray-950">
+        <div className="mx-4 mb-4 text-gray-950 bg-white shadow rounded-xl">
             <div className="p-4">
-                <h2 className="mb-4 text-lg font-semibold">
-                    Latest Products
-                </h2>
+                <div className="mb-6">
+                    <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                        <span className="w-2 h-5 bg-emerald-500 rounded-full inline-block"></span>
+                        Latest Products
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-1">Exploring our latest products</p>
+                    {/* divider line */}
+                    <div className="w-full h-px bg-slate-200 mt-4"></div>
+                </div>
+
+
 
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
                     {allProducts?.map((prod) => (

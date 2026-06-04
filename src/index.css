@@ -74,12 +74,6 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
-  html {
-    scroll-behavior: smooth;
-    max-width: 1700px;
-    overflow-x: hidden;
-    overflow-y: scroll;
-  }
 }
 
 /* Custom scrollbar for dark theme */

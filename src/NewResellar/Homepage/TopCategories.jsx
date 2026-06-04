@@ -74,7 +74,7 @@ const TopCategories = () => {
     // 3. Main Render
     return (
         <div className="w-full hidden md:block p-4 bg-slate-50/30">
-            <div className="max-w-7xl mx-auto bg-white border border-emerald-100/60 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.05)] rounded-2xl p-6 text-slate-800">
+            <div className=" w-full bg-white border border-emerald-100/60 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.05)] rounded-2xl p-6 text-slate-800">
 
                 {/* Header Section */}
                 <div className="mb-6">

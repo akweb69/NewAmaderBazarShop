@@ -5,7 +5,6 @@ import AsideBar from './AsideBar';
 import Footer from '../../components/Footer';
 import BottomNavbar from './BottomNavbar';
 
-
 const HomePageLayout = () => {
     const location = useLocation();
     const pathname = location.pathname;
@@ -15,43 +14,35 @@ const HomePageLayout = () => {
     const showNavbar = !hideNavbarRoutes.includes(pathname);
 
     return (
-        <div className="w-full min-h-screen bg-white/97 pb-20 md:pb-0">
-            {/* উপরে 'pb-20' দেওয়া হয়েছে যেন মোবাইলে বটম ন্যাভবারের কারণে নিচের কোনো কনটেন্ট ঢেকে না যায় */}
-
-            <div className="flex w-full">
-
-                {/* ==================== FIXED SIDEBAR ==================== */}
-                <div className="w-60 hidden md:block shadow fixed top-0 left-0 h-screen bg-white/90 overflow-y-auto z-50">
+        <div className="flex bg-white/98 w-full">
+            {/* Sidebar for desktop */}
+            <div className="hidden md:block w-60 shrink-0">
+                <div className="fixed top-0 h-screen">
                     <AsideBar />
-                </div>
-
-                {/* ==================== MAIN CONTENT ==================== */}
-                <div className="flex-1 md:ml-60">
-
-                    {/* Top Navbar */}
-                    {showNavbar && (
-                        <div className="sticky top-0 z-40 bg-[#0a0a0b]/90 backdrop-blur-md ]">
-                            <Navbar />
-                        </div>
-                    )}
-
-                    {/* Page Content */}
-                    <div className="w-full min-h-[calc(100vh-64px)]">
-                        <Outlet />
-                    </div>
-
-                    <Footer />
-
                 </div>
             </div>
 
-            {/* ==================== MOBILE BOTTOM NAVBAR ==================== */}
-            {/* ২. বড় স্ক্রিনে (md:) হাইড থাকবে, শুধু মোবাইলে দেখাবে এবং সাইনইন/আপ পেজে হাইড থাকবে */}
-            {showNavbar && (
-                <div className="block md:hidden">
-                    <BottomNavbar />
+            {/* Main Content Area */}
+            <div className="flex-1  flex flex-col min-h-screen">
+                {/* showNavbar লজিকটি এখানে প্রয়োগ করা হলো */}
+                <div className="sticky top-0 z-50">
+                    {showNavbar && <Navbar />}
                 </div>
-            )}
+
+                <main className="flex-1 min-h-screen">
+                    <Outlet />
+                </main>
+
+                <Footer />
+
+                {/* মোবাইলের জন্য BottomNavbar প্রয়োজন হলে নিচের লাইনটি আনকমেন্ট করুন */}
+                {/* {showNavbar && <BottomNavbar />} */}
+                {showNavbar && (
+                    <div className="block md:hidden">
+                        <BottomNavbar />
+                    </div>
+                )}
+            </div>
         </div>
     );
 };

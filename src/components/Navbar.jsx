@@ -175,7 +175,7 @@ export default function Navbar() {
     <>
       {/* ── Navbar ── */}
       <motion.nav
-        className={` z-50 transition-all duration-300
+        className={` z-50 transition-all duration-300 
           ${scrolled
             ? 'bg-white/95 backdrop-blur-2xl '
             : 'bg-white'
@@ -183,7 +183,7 @@ export default function Navbar() {
       >
 
 
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-5 lg:px-8">
+        <div className="w-full px-4 sm:px-5 lg:px-8">
           <div className="flex items-center justify-between gap-3 md:gap-5 h-[64px] lg:h-[72px]">
 
             {/* ══ LEFT: Logo ══ */}
@@ -223,8 +223,21 @@ export default function Navbar() {
                     border border-green-500/20 transition-all duration-200 overflow-hidden group">
                   {/* Shimmer */}
                   <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-                  <HiShoppingBag size={15} className="relative z-10 flex-shrink-0" />
-                  <span className="relative z-10 hidden lg:inline">Shop Now</span>
+                  {/* <HiShoppingBag size={15} className="relative z-10 flex-shrink-0" /> */}
+                  <span className="relative z-10 hidden lg:inline">COD</span>
+                </Link>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} className="ml-1">
+                <Link to="/emr_products"
+                  className="relative flex items-center gap-1.5 px-4 py-2 rounded-xl
+                    bg-gradient-to-r from-green-500 to-green-600
+                    text-white text-[13px] font-bold tracking-wide
+                    shadow-md shadow-green-500/20 hover:shadow-green-500/40
+                    border border-green-500/20 transition-all duration-200 overflow-hidden group">
+                  {/* Shimmer */}
+                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+                  {/* <HiShoppingBag size={15} className="relative z-10 flex-shrink-0" /> */}
+                  <span className="relative z-10 hidden lg:inline">Emergency</span>
                 </Link>
               </motion.div>
             </div>
