@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
+import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 import useCategories from '../Hooks/Categories';
 import { useNavigate } from 'react-router-dom';
 
@@ -13,41 +14,27 @@ const TopCategories = () => {
     } = useCategories();
 
     const navigate = useNavigate();
+    const scrollRef = useRef(null);
 
-    // Framer Motion Animation Variants
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        show: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.05,
-            },
-        },
-    };
-
-    const itemVariants = {
-        hidden: { opacity: 0, y: 15 },
-        show: {
-            opacity: 1,
-            y: 0,
-            transition: { type: 'spring', stiffness: 120, damping: 14 }
-        },
+    const scrollByStep = (dir) => {
+        const el = scrollRef.current;
+        if (!el) return;
+        const step = Math.max(240, el.clientWidth * 0.75);
+        el.scrollBy({ left: dir * step, behavior: 'smooth' });
     };
 
     // 1. Loading State (Skeleton Loader)
     if (isLoading) {
         return (
-            <div className="w-full p-4 bg-slate-50/50 min-h-[200px] flex items-center justify-center">
-                <div className="w-full max-w-7xl mx-auto bg-white shadow-sm border border-slate-100 rounded-2xl p-6">
-                    <div className="h-6 w-48 bg-slate-200 rounded animate-pulse mb-6"></div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                        {[...Array(6)].map((_, idx) => (
-                            <div key={idx} className="w-full h-20 border border-slate-100 rounded-xl p-3 flex gap-3 items-center animate-pulse bg-slate-50">
-                                <div className="w-12 h-12 bg-slate-200 rounded-lg"></div>
-                                <div className="h-4 bg-slate-200 rounded w-2/3"></div>
-                            </div>
-                        ))}
-                    </div>
+            <div className="mx-2.5 sm:mx-4 mt-3 sm:mt-4 rounded-2xl bg-white border border-blue-100/60 p-3.5 sm:p-5">
+                <div className="h-5 w-40 bg-slate-200 rounded animate-pulse mb-4" />
+                <div className="flex gap-3 overflow-hidden">
+                    {[...Array(6)].map((_, idx) => (
+                        <div key={idx} className="w-[112px] sm:w-[164px] flex-shrink-0 border border-slate-100 rounded-2xl p-2.5 animate-pulse bg-slate-50">
+                            <div className="w-full aspect-[4/3] bg-slate-200 rounded-xl mb-2.5" />
+                            <div className="h-3.5 bg-slate-200 rounded w-3/4 mx-auto" />
+                        </div>
+                    ))}
                 </div>
             </div>
         );
@@ -56,13 +43,13 @@ const TopCategories = () => {
     // 2. Error State
     if (isError) {
         return (
-            <div className="w-full p-4 flex items-center justify-center">
-                <div className="bg-red-50 border border-red-200 text-red-800 rounded-xl p-6 text-center max-w-md shadow-sm">
+            <div className="mx-2.5 sm:mx-4 mt-3 sm:mt-4 p-4 flex items-center justify-center">
+                <div className="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-6 text-center max-w-md shadow-sm">
                     <p className="font-semibold mb-2">Failed to load categories</p>
                     <p className="text-sm text-red-600 mb-4">{error?.message || "Something went wrong."}</p>
                     <button
                         onClick={() => refetch()}
-                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow transition-colors"
+                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl shadow transition-colors"
                     >
                         Try Again
                     </button>
@@ -71,71 +58,100 @@ const TopCategories = () => {
         );
     }
 
-    // 3. Main Render
-    return (
-        <div className="w-full hidden md:block p-4 bg-slate-50/30">
-            <div className=" w-full bg-white border border-emerald-100/60 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.05)] rounded-2xl p-6 text-slate-800">
+    if (!categories.length) return null;
 
-                {/* Header Section */}
-                <div className="mb-6">
-                    <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                        <span className="w-2 h-5 bg-emerald-500 rounded-full inline-block"></span>
+    return (
+        <section className="mx-2.5 sm:mx-4 mt-3 sm:mt-4 mb-3 sm:mb-4 rounded-2xl bg-white border border-blue-100/60 shadow-[0_4px_20px_-4px_rgba(37,99,235,0.06)] p-3.5 sm:p-5">
+            {/* Header Section */}
+            <div className="mb-3.5 sm:mb-4 flex items-center justify-between gap-2">
+                <div>
+                    <h2 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                        <span className="w-1.5 sm:w-2 h-4 sm:h-5 bg-blue-600 rounded-full inline-block" />
                         Top Categories
                     </h2>
-                    <p className="text-xs text-slate-500 mt-1">Explore our most popular categories</p>
+                    <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                        Shop by curated collections
+                    </p>
                 </div>
 
-                {categories.length > 0 ? (
-                    <motion.div
-                        variants={containerVariants}
-                        initial="hidden"
-                        animate="show"
-                        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"
+                <div className="flex items-center gap-1.5">
+                    <button
+                        type="button"
+                        onClick={() => navigate('/category_form_bottom_nav')}
+                        className="text-[11px] sm:text-xs font-semibold text-blue-600 hover:text-blue-700 px-3 py-1.5 rounded-full bg-blue-50/80 hover:bg-blue-100/80 border border-blue-100 transition-colors cursor-pointer"
                     >
-                        {categories.map((cat, idx) => (
-                            <motion.div
-                                onClick={() => {
-                                    // Navigate to category products page with category data
-                                    navigate("/category/products", { state: { cat_name: cat.category_name, subcat_name: null } });
-                                }}
-                                key={cat?._id || idx}
-                                variants={itemVariants}
-                                whileHover={{
-                                    scale: 1.03,
-                                    boxShadow: "0 10px 15px -3px rgba(16, 185, 129, 0.1), 0 4px 6px -4px rgba(16, 185, 129, 0.1)"
-                                }}
-                                whileTap={{ scale: 0.98 }}
-                                className="w-full h-20 border border-emerald-100 bg-emerald-50/10 hover:bg-white hover:border-emerald-400 rounded-xl p-3 flex gap-3 items-center cursor-pointer transition-colors duration-200 group"
-                            >
-                                {/* Thumbnail Wrapper */}
-                                <div className="w-12 h-12 flex-shrink-0 bg-emerald-50 rounded-lg overflow-hidden border border-emerald-100/50 group-hover:border-emerald-200 transition-colors">
-                                    {cat?.thumbnail ? (
-                                        <img
-                                            src={cat.thumbnail}
-                                            alt={cat?.category_name || "Category thumbnail"}
-                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center bg-emerald-100 text-emerald-700 font-bold text-sm">
-                                            {cat?.category_name?.charAt(0) || "C"}
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Category Name */}
-                                <div className="font-medium text-sm text-slate-700 group-hover:text-emerald-700 transition-colors line-clamp-2 pr-1">
-                                    {cat?.category_name}
-                                </div>
-                            </motion.div>
-                        ))}
-                    </motion.div>
-                ) : (
-                    <div className="py-12 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                        <p className="text-center text-sm text-slate-400 font-medium">No categories found.</p>
-                    </div>
-                )}
+                        View All →
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => scrollByStep(-1)}
+                        aria-label="Previous categories"
+                        className="hidden sm:flex w-8 h-8 rounded-full border border-blue-100 bg-blue-50/60 hover:bg-blue-600 text-blue-600 hover:text-white items-center justify-center transition-colors cursor-pointer"
+                    >
+                        <HiChevronLeft size={18} />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => scrollByStep(1)}
+                        aria-label="Next categories"
+                        className="hidden sm:flex w-8 h-8 rounded-full border border-blue-100 bg-blue-50/60 hover:bg-blue-600 text-blue-600 hover:text-white items-center justify-center transition-colors cursor-pointer"
+                    >
+                        <HiChevronRight size={18} />
+                    </button>
+                </div>
             </div>
-        </div>
+
+            {/* Clean Horizontal Snap Track */}
+            <div
+                ref={scrollRef}
+                className="flex gap-2.5 sm:gap-3.5 overflow-x-auto hide-scrollbar scroll-smooth snap-x snap-mandatory pt-1.5 pb-2 -mt-1.5"
+            >
+                {categories.map((cat, idx) => {
+                    const subCount = Array.isArray(cat?.subcategories) ? cat.subcategories.length : 0;
+                    return (
+                        <motion.div
+                            key={cat?._id || idx}
+                            whileHover={{ y: -3 }}
+                            whileTap={{ scale: 0.97 }}
+                            onClick={() => {
+                                navigate("/category/products", {
+                                    state: { cat_name: cat.category_name, subcat_name: null },
+                                });
+                            }}
+                            className="group flex-shrink-0 w-[112px] sm:w-[156px] snap-start bg-white border border-slate-200/80 hover:border-blue-400 rounded-2xl p-2 sm:p-2.5 shadow-xs hover:shadow-md hover:shadow-blue-500/10 transition-all duration-200 cursor-pointer flex flex-col"
+                        >
+                            {/* Clean Image Frame */}
+                            <div className="w-full aspect-[4/3] bg-slate-50 rounded-xl overflow-hidden border border-slate-100 mb-2">
+                                {cat?.thumbnail ? (
+                                    <img
+                                        src={cat.thumbnail}
+                                        alt={cat?.category_name || "Category thumbnail"}
+                                        loading="lazy"
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                    />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center bg-blue-50 text-blue-600 font-bold text-lg">
+                                        {cat?.category_name?.charAt(0) || "C"}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Category Name + Subcategory Count */}
+                            <div className="px-0.5 text-center flex-1 flex flex-col justify-between">
+                                <h3 className="text-[11px] sm:text-xs font-semibold text-slate-800 group-hover:text-blue-600 transition-colors line-clamp-2 leading-tight">
+                                    {cat?.category_name}
+                                </h3>
+                                {subCount > 0 && (
+                                    <p className="text-[10px] text-slate-400 mt-1">
+                                        {subCount} collections
+                                    </p>
+                                )}
+                            </div>
+                        </motion.div>
+                    );
+                })}
+            </div>
+        </section>
     );
 };
 

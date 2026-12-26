@@ -14,6 +14,7 @@ import {
 } from 'react-icons/fi';
 import { useAuth } from '../Context/MyContext';
 import useWishlist from '../Hooks/useWishlist';
+import useCarts from '../Hooks/useCarts';
 import toast from 'react-hot-toast';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
@@ -26,8 +27,8 @@ const Wishlist = () => {
         wishlist,
         isLoading: loadingWishlist,
         refetch,
-        addToCart,
     } = useWishlist(currentUser?.email);
+    const { cartRefetch } = useCarts();
 
     const [view, setView] = useState('grid');
     const [deletingId, setDeletingId] = useState(null);
@@ -45,10 +46,31 @@ const Wishlist = () => {
         }
     };
 
-    const handleAddToCart = async (product) => {
+    const handleAddToCart = async (item) => {
+        if (!currentUser) {
+            navigate('/signin');
+            return;
+        }
+        const product = item?.product || item;
+        const rate = item?.currencyRate || 20;
+        const sku = product?.sku?.[0] || {};
+        const cartData = {
+            productId: product?._id,
+            productTitle: product?.title,
+            productPrice: Math.round((sku.sell_price || 0) * rate),
+            productImage: product?.main_imgs?.[0] || '',
+            productQuantity: product?.moq || 1,
+            productMoq: product?.moq || 1,
+            userEmail: currentUser?.email,
+            productCategory: product?.main_category || null,
+            productSubCategory: product?.sub_category || null,
+            selectedSku: sku,
+            deliveryCharge: null,
+        };
         try {
-            await addToCart(product);
+            await axios.post(`${base_url}/cart`, cartData);
             toast.success('Added to cart');
+            cartRefetch?.();
         } catch {
             toast.error('Failed to add to cart');
         }
@@ -57,7 +79,7 @@ const Wishlist = () => {
     /* ---------- Loading skeleton ---------- */
     if (currentUserLoading || loadingWishlist) {
         return (
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div className="w-full px-4 sm:px-6 lg:px-8 py-10">
                 <div className="animate-pulse space-y-6">
                     {/* Header skeleton */}
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -109,7 +131,7 @@ const Wishlist = () => {
                 </p>
                 <div className="flex items-center justify-center gap-3 flex-wrap">
                     <Link
-                        to="/login"
+                        to="/signin"
                         className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gray-900 text-white font-medium hover:bg-gray-800 transition"
                     >
                         <FiLogIn /> Sign In
@@ -158,7 +180,7 @@ const Wishlist = () => {
 
     return (
         <LayoutGroup>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <div className="w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
                 {/* Header */}
                 <motion.div
                     initial={{ opacity: 0, y: -10 }}
@@ -215,7 +237,7 @@ const Wishlist = () => {
                         <motion.div
                             key="grid"
                             layout
-                            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+                            className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4"
                         >
                             {wishlist.map((item, idx) => (
                                 <GridCard
@@ -251,8 +273,9 @@ const Wishlist = () => {
 /* ---------------- Grid Card ---------------- */
 const GridCard = ({ item, index, isDeleting, onDelete, onAddToCart }) => {
     const product = item.product;
-    const price = product?.sku?.[0]?.sell_price;
-    const original = product?.sku?.[0]?.original_price;
+    const rate = item.currencyRate || 20;
+    const price = Math.round((product?.sku?.[0]?.sell_price || 0) * rate);
+    const original = Math.round((product?.sku?.[0]?.original_price || 0) * rate);
     const stock = product?.sku?.[0]?.stock;
     const discount = original > price ? Math.round(((original - price) / original) * 100) : 0;
 
@@ -295,7 +318,7 @@ const GridCard = ({ item, index, isDeleting, onDelete, onAddToCart }) => {
                 <button
                     onClick={onDelete}
                     disabled={isDeleting}
-                    className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center bg-white/90 backdrop-blur rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition hover:bg-rose-500 hover:text-white text-gray-700 disabled:opacity-100"
+                    className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center bg-white/90 backdrop-blur rounded-full shadow-sm opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition hover:bg-rose-500 hover:text-white text-gray-700 disabled:opacity-100"
                     aria-label="Remove"
                 >
                     {isDeleting ? (
@@ -324,9 +347,9 @@ const GridCard = ({ item, index, isDeleting, onDelete, onAddToCart }) => {
 
                 <div className="flex items-end justify-between">
                     <div className="flex items-baseline gap-2">
-                        <span className="text-lg font-bold text-gray-900">${price}</span>
+                        <span className="text-lg font-bold text-gray-900">৳{price}</span>
                         {discount > 0 && (
-                            <span className="text-xs text-gray-400 line-through">${original}</span>
+                            <span className="text-xs text-gray-400 line-through">৳{original}</span>
                         )}
                     </div>
                     <motion.button
@@ -431,16 +454,16 @@ const ListRow = ({ item, index, isDeleting, onDelete, onAddToCart }) => {
                     <div className="flex items-center justify-between mt-auto pt-4">
                         <div>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-xl font-bold text-gray-900">${price}</span>
+                                <span className="text-xl font-bold text-gray-900">৳{price}</span>
                                 {discount > 0 && (
-                                    <span className="text-sm text-gray-400 line-through">${original}</span>
+                                    <span className="text-sm text-gray-400 line-through">৳{original}</span>
                                 )}
                             </div>
                             <p className="text-xs text-gray-500 mt-0.5">
                                 {stock > 0 ? (
                                     <span
                                         className={
-                                            stock < 10 ? 'text-amber-600 font-medium' : 'text-emerald-600'
+                                            stock < 10 ? 'text-amber-600 font-medium' : 'text-blue-600'
                                         }
                                     >
                                         {stock} in stock

@@ -66,7 +66,10 @@ const Cat_Prod_page = () => {
         return sorted;
     };
 
+    const [loadingProducts, setLoadingProducts] = useState(true);
+
     const fetchProducts = async () => {
+        setLoadingProducts(true);
         try {
             // এখানে url থেকে sort প্যারামিটার বাদ দেওয়া হয়েছে কারণ আমরা সোর্টিং ফ্রন্টএন্ডে করছি
             let url = `${base_url}/products?page=${page_number}&limit=${showPerPage}`;
@@ -87,10 +90,14 @@ const Cat_Prod_page = () => {
                 const sortedProducts = sortProductsLocally(rawProducts, sortBy);
 
                 setShowingProducts(sortedProducts);
-                setTotalProducts(res.data.totalCount || res.data.total || rawProducts.length);
+                const serverTotal = res.data.totalCount || res.data.total;
+                const estimatedTotal = rawProducts.length === showPerPage ? page_number * showPerPage + 1 : (page_number - 1) * showPerPage + rawProducts.length;
+                setTotalProducts(serverTotal || estimatedTotal);
             }
         } catch (error) {
             console.error("Error loading products", error);
+        } finally {
+            setLoadingProducts(false);
         }
     };
 
@@ -175,7 +182,7 @@ const Cat_Prod_page = () => {
                                     <button
                                         key={idx}
                                         onClick={() => handleSubcategoryClick(subcat)}
-                                        className={`text-[10px] px-3 py-1 rounded-full transition-all duration-200 font-medium ${isSelected ? 'bg-green-700 text-white' : 'bg-green-50 text-gray-800 hover:bg-gray-100'
+                                        className={`text-[10px] px-3 py-1 rounded-full transition-all duration-200 font-medium ${isSelected ? 'bg-blue-700 text-white' : 'bg-blue-50 text-gray-800 hover:bg-gray-100'
                                             }`}
                                     >
                                         {subcat}
@@ -188,7 +195,7 @@ const Cat_Prod_page = () => {
 
                 {/* Products Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-6 md:gap-x-4 md:gap-y-8 pt-6 md:pt-8">
-                    {isLoading ? (
+                    {(isLoading || loadingProducts) ? (
                         Array.from({ length: 12 }).map((_, idx) => (
                             <div key={idx} className="animate-pulse flex flex-col gap-2">
                                 <div className="bg-gray-100 aspect-square rounded-lg w-full"></div>
@@ -209,7 +216,7 @@ const Cat_Prod_page = () => {
             </div>
 
             {/* Pagination System */}
-            {!isLoading && totalPages > 1 && (
+            {!(isLoading || loadingProducts) && totalPages > 1 && (
                 <div className="flex items-center justify-center gap-1.5 pt-16 pb-4">
                     <button
                         onClick={() => handlePageChange(page_number - 1)}

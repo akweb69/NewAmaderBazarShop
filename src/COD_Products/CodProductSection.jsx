@@ -13,19 +13,19 @@ const SORT_OPTIONS = [
 // Skeleton Card
 const SkeletonCard = () => (
     <div className="bg-white rounded-2xl overflow-hidden animate-pulse"
-        style={{ border: '1px solid rgba(22,163,74,0.1)', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-        <div className="bg-green-50" style={{ aspectRatio: '4/3' }} />
+        style={{ border: '1px solid rgba(37,99,235,0.1)', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+        <div className="bg-blue-50" style={{ aspectRatio: '4/3' }} />
         <div className="p-4 space-y-3">
             <div className="h-4 bg-gray-100 rounded-full w-3/4" />
             <div className="h-3 bg-gray-100 rounded-full w-full" />
             <div className="h-3 bg-gray-100 rounded-full w-2/3" />
             <div className="flex gap-2 pt-1">
-                <div className="h-6 bg-green-50 rounded-full w-12" />
-                <div className="h-6 bg-green-50 rounded-full w-10" />
+                <div className="h-6 bg-blue-50 rounded-full w-12" />
+                <div className="h-6 bg-blue-50 rounded-full w-10" />
             </div>
             <div className="flex justify-between items-center pt-2 border-t border-gray-100">
-                <div className="h-6 bg-green-100 rounded-full w-20" />
-                <div className="h-8 bg-green-100 rounded-xl w-16" />
+                <div className="h-6 bg-blue-100 rounded-full w-20" />
+                <div className="h-8 bg-blue-100 rounded-xl w-16" />
             </div>
         </div>
     </div>
@@ -89,9 +89,9 @@ const CodProductSection = () => {
                 >
                     {/* Eyebrow */}
                     <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-4"
-                        style={{ background: 'rgba(22,163,74,0.08)', border: '1px solid rgba(22,163,74,0.2)' }}>
-                        <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                        <span className="text-xs font-semibold text-green-700 uppercase tracking-widest">
+                        style={{ background: 'rgba(37,99,235,0.08)', border: '1px solid rgba(37,99,235,0.2)' }}>
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                        <span className="text-xs font-semibold text-blue-700 uppercase tracking-widest">
                             Cash On Delivery
                         </span>
                     </div>
@@ -106,9 +106,9 @@ const CodProductSection = () => {
 
                     {/* Decorative line */}
                     <div className="flex items-center justify-center gap-3 mt-6">
-                        <div className="h-px w-16 bg-green-200" />
-                        <div className="w-2 h-2 rounded-full bg-green-400" />
-                        <div className="h-px w-16 bg-green-200" />
+                        <div className="h-px w-16 bg-blue-200" />
+                        <div className="w-2 h-2 rounded-full bg-blue-400" />
+                        <div className="h-px w-16 bg-blue-200" />
                     </div>
                 </motion.div>
 
@@ -120,19 +120,19 @@ const CodProductSection = () => {
                     className="flex flex-col sm:flex-row gap-4 mb-8 items-start sm:items-center justify-between"
                 >
                     {/* Filter tabs */}
-                    <div className="flex bg-white rounded-xl p-1 gap-1"
-                        style={{ border: '1px solid rgba(22,163,74,0.15)', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                    <div className="flex w-full sm:w-auto overflow-x-auto hide-scrollbar whitespace-nowrap bg-white rounded-xl p-1 gap-1"
+                        style={{ border: '1px solid rgba(37,99,235,0.15)', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
                         {tabs.map(tab => (
                             <button
                                 key={tab.key}
                                 onClick={() => setActiveFilter(tab.key)}
-                                className={`relative px-4 py-1.5 text-sm font-semibold rounded-lg transition-all duration-200
+                                className={`relative flex-shrink-0 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200
                                     ${activeFilter === tab.key
                                         ? 'text-white'
-                                        : 'text-gray-500 hover:text-green-700'}`}
+                                        : 'text-gray-500 hover:text-blue-700'}`}
                                 style={activeFilter === tab.key ? {
-                                    background: 'linear-gradient(135deg, #16a34a, #15803d)',
-                                    boxShadow: '0 2px 8px rgba(22,163,74,0.3)',
+                                    background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
+                                    boxShadow: '0 2px 8px rgba(37,99,235,0.3)',
                                 } : {}}
                             >
                                 {tab.label}
@@ -156,9 +156,9 @@ const CodProductSection = () => {
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
                                 className="w-full pl-9 pr-9 py-2 text-sm text-gray-700 rounded-xl bg-white outline-none transition-all placeholder-gray-400"
-                                style={{ border: '1px solid rgba(22,163,74,0.2)', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}
-                                onFocus={e => e.target.style.borderColor = 'rgba(22,163,74,0.6)'}
-                                onBlur={e => e.target.style.borderColor = 'rgba(22,163,74,0.2)'}
+                                style={{ border: '1px solid rgba(37,99,235,0.2)', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}
+                                onFocus={e => e.target.style.borderColor = 'rgba(37,99,235,0.6)'}
+                                onBlur={e => e.target.style.borderColor = 'rgba(37,99,235,0.2)'}
                             />
                             {search && (
                                 <button onClick={() => setSearch('')}
@@ -174,7 +174,7 @@ const CodProductSection = () => {
                             value={sort}
                             onChange={e => setSort(e.target.value)}
                             className="px-3 py-2 text-sm text-gray-700 rounded-xl bg-white outline-none cursor-pointer"
-                            style={{ border: '1px solid rgba(22,163,74,0.2)', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}
+                            style={{ border: '1px solid rgba(37,99,235,0.2)', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}
                         >
                             {SORT_OPTIONS.map(o => (
                                 <option key={o.value} value={o.value}>{o.label}</option>
@@ -191,7 +191,7 @@ const CodProductSection = () => {
                         className="text-sm text-gray-400 mb-5"
                         style={{ fontFamily: "'Lato', sans-serif" }}
                     >
-                        Showing <span className="font-semibold text-green-700">{filtered.length}</span> product{filtered.length !== 1 ? 's' : ''}
+                        Showing <span className="font-semibold text-blue-700">{filtered.length}</span> product{filtered.length !== 1 ? 's' : ''}
                         {search && <span> for "<span className="text-gray-700">{search}</span>"</span>}
                     </motion.p>
                 )}
@@ -207,8 +207,8 @@ const CodProductSection = () => {
                         animate={{ opacity: 1, scale: 1 }}
                         className="flex flex-col items-center justify-center py-28 gap-4"
                     >
-                        <div className="w-20 h-20 rounded-3xl bg-green-50 border border-green-100 flex items-center justify-center">
-                            <svg className="w-9 h-9 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="w-20 h-20 rounded-3xl bg-blue-50 border border-blue-100 flex items-center justify-center">
+                            <svg className="w-9 h-9 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
                                     d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                             </svg>
@@ -223,7 +223,7 @@ const CodProductSection = () => {
                         </div>
                         {search && (
                             <button onClick={() => setSearch('')}
-                                className="px-5 py-2 text-sm font-semibold text-green-700 bg-green-50 border border-green-200 rounded-xl hover:bg-green-100 transition-all">
+                                className="px-5 py-2 text-sm font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition-all">
                                 Clear Search
                             </button>
                         )}

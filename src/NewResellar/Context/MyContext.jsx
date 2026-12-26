@@ -26,8 +26,8 @@ export const AuthProvider = ({ children }) => {
 
     const finalData = {
         currentUser,
-        setCurrentUser,
         currentUserLoading,
+        setCurrentUser,
         setCurrentUserLoading,
         auth,
     };

@@ -71,14 +71,14 @@ const defaultUpload = () => ({ file: null, preview: '', status: 'idle', progress
 // ─── Image Upload Card ────────────────────────────────────────────────────────
 const ImageUpload = ({ label, name, onChange, preview, progress, status, onRemove }) => (
     <div className="flex flex-col gap-1.5">
-        <span className="text-[10px] font-bold text-orange-300 uppercase tracking-widest">{label}</span>
+        <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">{label}</span>
         <label
             htmlFor={status === 'done' || status === 'uploading' ? undefined : name}
             className={`relative flex flex-col items-center justify-center border-2 border-dashed rounded-xl overflow-hidden transition-all duration-300 group
-                ${status === 'done' ? 'border-green-500/50 cursor-default'
-                    : status === 'error' ? 'border-red-500/50 cursor-pointer bg-red-950/10 hover:bg-red-950/20'
-                        : status === 'uploading' ? 'border-orange-400/50 cursor-not-allowed bg-orange-950/25'
-                            : 'border-orange-500/40 cursor-pointer bg-orange-950/20 hover:bg-orange-950/40'}`}
+                ${status === 'done' ? 'border-blue-500/50 cursor-default'
+                    : status === 'error' ? 'border-red-300 cursor-pointer bg-red-50 hover:bg-red-100/60'
+                        : status === 'uploading' ? 'border-blue-300 cursor-not-allowed bg-blue-50/40'
+                            : 'border-slate-300 cursor-pointer bg-slate-50 hover:border-blue-400 hover:bg-blue-50/40'}`}
             style={{ minHeight: 128 }}
         >
             {preview && (
@@ -88,22 +88,22 @@ const ImageUpload = ({ label, name, onChange, preview, progress, status, onRemov
             <div className="relative z-10 flex flex-col items-center justify-center w-full h-full py-4 px-3 gap-2">
                 {status === 'idle' && (
                     <>
-                        <FiUploadCloud size={28} className="text-orange-500/55 group-hover:text-orange-400 transition-colors duration-300" />
-                        <span className="text-orange-300/55 text-[11px] text-center leading-snug">
-                            Click to upload<br /><span className="text-orange-400 font-semibold">{label}</span>
+                        <FiUploadCloud size={28} className="text-blue-500 group-hover:text-blue-600 transition-colors duration-300" />
+                        <span className="text-slate-500 text-[11px] text-center leading-snug">
+                            Click to upload<br /><span className="text-blue-600 font-semibold">{label}</span>
                         </span>
                     </>
                 )}
                 {status === 'uploading' && (
                     <div className="flex flex-col items-center gap-2 w-full px-5">
                         <Spinner size={22} />
-                        <span className="text-orange-300 text-[11px] font-semibold tracking-wide">Uploading…</span>
-                        <div className="w-full h-1.5 rounded-full bg-orange-900/60 overflow-hidden">
-                            <motion.div className="h-full rounded-full bg-gradient-to-r from-orange-400 to-orange-600"
+                        <span className="text-blue-600 text-[11px] font-semibold tracking-wide">Uploading…</span>
+                        <div className="w-full h-1.5 rounded-full bg-blue-100 overflow-hidden">
+                            <motion.div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600"
                                 initial={{ width: '0%' }} animate={{ width: `${progress}%` }}
                                 transition={{ duration: 0.25, ease: 'easeOut' }} />
                         </div>
-                        <span className="text-orange-400 text-[10px] font-bold tabular-nums">{progress}%</span>
+                        <span className="text-blue-600 text-[10px] font-bold tabular-nums">{progress}%</span>
                     </div>
                 )}
                 {status === 'error' && (
@@ -116,7 +116,7 @@ const ImageUpload = ({ label, name, onChange, preview, progress, status, onRemov
                 )}
             </div>
             {status === 'done' && (
-                <span className="absolute top-2 right-2 z-20 w-6 h-6 rounded-full bg-green-500 flex items-center justify-center shadow-md">
+                <span className="absolute top-2 right-2 z-20 w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center shadow-md">
                     <FiCheck size={13} className="text-white" />
                 </span>
             )}
@@ -136,7 +136,7 @@ const ImageUpload = ({ label, name, onChange, preview, progress, status, onRemov
         <AnimatePresence mode="wait">
             {status === 'done' && (
                 <motion.span key="ok" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                    className="flex items-center gap-1 text-green-400 text-[10px] font-semibold">
+                    className="flex items-center gap-1 text-blue-400 text-[10px] font-semibold">
                     <FiCheck size={10} /> Uploaded successfully
                 </motion.span>
             )}
@@ -153,18 +153,18 @@ const ImageUpload = ({ label, name, onChange, preview, progress, status, onRemov
 // ─── Input Field ──────────────────────────────────────────────────────────────
 const Field = ({ Icon, label, name, type = 'text', value, onChange, placeholder, required, delay }) => (
     <motion.div variants={fadeUp} custom={delay} className="flex flex-col gap-1.5">
-        <label className="text-[10px] font-bold text-orange-300 uppercase tracking-widest">{label}</label>
+        <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">{label}</label>
         <div className="relative">
             {Icon && (
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-orange-400 pointer-events-none">
-                    <Icon size={14} />
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-600 pointer-events-none">
+                    <Icon size={15} />
                 </span>
             )}
             <input type={type} name={name} value={value} onChange={onChange}
                 placeholder={placeholder} required={required}
-                className="w-full bg-white/[0.04] border border-orange-500/20 focus:border-orange-500
-                    rounded-xl pl-10 pr-4 py-3 text-white placeholder-white/20 text-sm outline-none
-                    transition-all duration-300 focus:bg-orange-950/25 focus:ring-2 focus:ring-orange-500/20" />
+                className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500
+                    rounded-xl pl-10 pr-4 py-3 text-slate-900 placeholder-slate-400 text-sm outline-none
+                    transition-all duration-200 focus:ring-2 focus:ring-blue-500/20" />
         </div>
     </motion.div>
 );
@@ -172,19 +172,19 @@ const Field = ({ Icon, label, name, type = 'text', value, onChange, placeholder,
 // ─── Divider ──────────────────────────────────────────────────────────────────
 const Divider = ({ label }) => (
     <div className="flex items-center gap-3 my-1">
-        <div className="flex-1 h-px bg-orange-500/15" />
-        <span className="text-orange-400/40 text-[11px] font-medium whitespace-nowrap">{label}</span>
-        <div className="flex-1 h-px bg-orange-500/15" />
+        <div className="flex-1 h-px bg-slate-200" />
+        <span className="text-slate-400 text-[11px] font-medium whitespace-nowrap">{label}</span>
+        <div className="flex-1 h-px bg-slate-200" />
     </div>
 );
 
 // ─── Feature Row ──────────────────────────────────────────────────────────────
 const Feature = ({ Icon, text, delay }) => (
     <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={delay} className="flex items-center gap-3 mb-3">
-        <span className="w-7 h-7 rounded-lg bg-orange-500/15 flex items-center justify-center text-orange-400 flex-shrink-0">
+        <span className="w-7 h-7 rounded-lg bg-blue-100 border border-blue-200/70 flex items-center justify-center text-blue-600 flex-shrink-0">
             <Icon size={13} />
         </span>
-        <span className="text-orange-200/50 text-sm">{text}</span>
+        <span className="text-slate-700 text-sm font-medium">{text}</span>
     </motion.div>
 );
 
@@ -335,25 +335,22 @@ const Signup = () => {
                 position="top-right"
                 toastOptions={{
                     style: {
-                        background: '#1a0800', color: '#fff',
-                        border: '1px solid rgba(249,115,22,0.35)',
+                        background: '#ffffff', color: '#0f172a',
+                        border: '1px solid rgba(37,99,235,0.2)',
                         borderRadius: '12px', fontSize: '13px',
                     },
-                    success: { iconTheme: { primary: '#f97316', secondary: '#1a0800' } },
-                    error: { iconTheme: { primary: '#ef4444', secondary: '#1a0800' } },
-                    loading: { iconTheme: { primary: '#f97316', secondary: '#1a0800' } },
+                    success: { iconTheme: { primary: '#2563eb', secondary: '#ffffff' } },
+                    error: { iconTheme: { primary: '#ef4444', secondary: '#ffffff' } },
+                    loading: { iconTheme: { primary: '#2563eb', secondary: '#ffffff' } },
                 }}
             />
 
-            <div className="min-h-screen w-full bg-[#0c0400] flex items-center justify-center relative overflow-hidden px-4 py-10">
+            <div className="min-h-screen w-full bg-white flex items-center justify-center relative overflow-hidden px-4 py-10">
 
-                {/* Atmosphere */}
+                {/* Subtle Light Atmosphere */}
                 <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                    <div className="absolute -top-60 -left-60 w-[640px] h-[640px] rounded-full bg-orange-700/8 blur-[140px]" />
-                    <div className="absolute -bottom-60 -right-60 w-[640px] h-[640px] rounded-full bg-orange-900/10 blur-[140px]" />
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] rounded-full bg-orange-600/5 blur-[90px]" />
-                    <div className="absolute inset-0 opacity-[0.022]"
-                        style={{ backgroundImage: 'linear-gradient(#f97316 1px,transparent 1px),linear-gradient(90deg,#f97316 1px,transparent 1px)', backgroundSize: '44px 44px' }} />
+                    <div className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full bg-blue-100/70 blur-[120px]" />
+                    <div className="absolute -bottom-40 -right-40 w-[500px] h-[500px] rounded-full bg-sky-100/70 blur-[120px]" />
                 </div>
 
                 {/* Card */}
@@ -361,7 +358,7 @@ const Signup = () => {
                     initial={{ opacity: 0, scale: 0.95, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative w-full max-w-5xl bg-white/[0.025] backdrop-blur-2xl border border-orange-500/10 rounded-3xl shadow-2xl overflow-hidden"
+                    className="relative w-full max-w-5xl bg-white border border-slate-200/90 rounded-3xl shadow-xl shadow-blue-950/5 overflow-hidden"
                 >
                     <div className="flex flex-col lg:flex-row min-h-[640px]">
 
@@ -370,30 +367,30 @@ const Signup = () => {
                             initial={{ opacity: 0, x: -44 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                            className="relative lg:w-5/12 flex flex-col justify-between p-8 lg:p-12
-                                bg-gradient-to-br from-orange-600/15 via-orange-900/8 to-transparent
-                                border-b lg:border-b-0 lg:border-r border-orange-500/10"
+                            className="relative lg:w-5/12 flex flex-col justify-between p-8 lg:p-10
+                                bg-gradient-to-br from-blue-50 via-slate-50 to-sky-50
+                                border-b lg:border-b-0 lg:border-r border-slate-200/80"
                         >
                             <div>
                                 {/* Logo */}
                                 <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}
-                                    className="flex items-center gap-3 mb-10">
-                                    <div className="w-10 h-10 hidden md:flex rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 items-center justify-center shadow-lg shadow-orange-600/30">
+                                    className="flex items-center gap-3 mb-8">
+                                    <div className="w-10 h-10 hidden md:flex rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 items-center justify-center shadow-md shadow-blue-600/20">
                                         <FaStore size={15} className="text-white" />
                                     </div>
-                                    <span className="text-white font-black text-3xl md:text-2xl tracking-tight">AmaderBazarShop</span>
+                                    <span className="text-slate-900 font-black text-2xl tracking-tight">AmaderBazarShop</span>
                                 </motion.div>
 
                                 <motion.h1 variants={fadeUp} initial="hidden" animate="visible" custom={1}
-                                    className="text-3xl lg:text-[2.35rem] font-black text-white leading-tight mb-4">
+                                    className="text-3xl lg:text-[2.35rem] font-black text-slate-900 leading-tight mb-4">
                                     Start your<br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
+                                    <span className="text-blue-600">
                                         journey today.
                                     </span>
                                 </motion.h1>
 
                                 <motion.p variants={fadeUp} initial="hidden" animate="visible" custom={2}
-                                    className="text-orange-200/45 text-sm leading-relaxed mb-8">
+                                    className="text-slate-600 text-sm leading-relaxed mb-8">
                                     Join thousands of users and resellers on the platform built for growth, speed, and reliability.
                                 </motion.p>
 
@@ -405,19 +402,19 @@ const Signup = () => {
                         </motion.div>
 
                         {/* ════ RIGHT PANEL ════ */}
-                        <div className="lg:w-7/12 flex flex-col justify-center p-8 lg:p-12">
+                        <div className="lg:w-7/12 flex flex-col justify-center p-8 lg:p-12 bg-white">
 
                             {/* Account type toggle */}
                             <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}
-                                className="flex gap-2 mb-7 p-1 bg-white/[0.04] rounded-2xl border border-orange-500/10">
+                                className="flex gap-2 mb-7 p-1 bg-slate-100 rounded-2xl border border-slate-200">
                                 {[
                                     { key: 'user', Icon: FaUserAlt, label: 'User' },
                                     { key: 'reseller', Icon: FaStore, label: 'Reseller' },
                                 ].map(({ key, Icon, label }) => (
                                     <button key={key} type="button" onClick={() => setAccountType(key)}
-                                        className={`flex-1 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all duration-300 ${accountType === key
-                                            ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/25'
-                                            : 'text-orange-300/40 hover:text-orange-300/70'
+                                        className={`flex-1 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer ${accountType === key
+                                            ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md shadow-blue-600/20'
+                                            : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                                             }`}>
                                         <Icon size={13} /> {label}
                                     </button>
@@ -432,9 +429,9 @@ const Signup = () => {
                                     { key: 'phone', Icon: MdPhone, label: 'Phone' },
                                 ].map(({ key, Icon, label }) => (
                                     <button key={key} type="button" onClick={() => setSignupMethod(key)}
-                                        className={`flex items-center gap-1.5 text-sm font-semibold pb-1 border-b-2 transition-all duration-300 ${signupMethod === key
-                                            ? 'border-orange-500 text-orange-400'
-                                            : 'border-transparent text-orange-300/30 hover:text-orange-300/55'
+                                        className={`flex items-center gap-1.5 text-sm font-semibold pb-1.5 border-b-2 transition-all duration-300 cursor-pointer ${signupMethod === key
+                                            ? 'border-blue-600 text-blue-600'
+                                            : 'border-transparent text-slate-400 hover:text-slate-700'
                                             }`}>
                                         <Icon size={15} /> {label}
                                     </button>
@@ -483,9 +480,9 @@ const Signup = () => {
                                                 transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                                                 className="overflow-hidden"
                                             >
-                                                <div className="p-4 rounded-2xl bg-orange-500/5 border border-orange-500/20 space-y-4">
-                                                    <p className="text-orange-300 text-[11px] font-bold uppercase tracking-widest flex items-center gap-2">
-                                                        <HiOutlineBadgeCheck size={15} className="text-orange-400" />
+                                                <div className="p-4 rounded-2xl text-blue-600 border border-blue-500/25 space-y-4">
+                                                    <p className="text-blue-600 text-[11px] font-bold uppercase tracking-widest flex items-center gap-2">
+                                                        <HiOutlineBadgeCheck size={15} className="text-blue-600" />
                                                         NID Verification — Required for Resellers
                                                     </p>
                                                     <div className="grid grid-cols-2 gap-4">
@@ -501,7 +498,7 @@ const Signup = () => {
                                                     <AnimatePresence>
                                                         {nidFront.status === 'done' && nidBack.status === 'done' && (
                                                             <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                                                                className="flex items-center gap-2 text-green-400 text-[11px] font-semibold">
+                                                                className="flex items-center gap-2 text-blue-400 text-[11px] font-semibold">
                                                                 <BsCheckCircleFill size={13} />
                                                                 Both NID images uploaded successfully
                                                             </motion.div>
@@ -517,9 +514,9 @@ const Signup = () => {
                                 <motion.button type="submit" disabled={loading}
                                     whileHover={{ scale: loading ? 1 : 1.015 }}
                                     whileTap={{ scale: loading ? 1 : 0.975 }}
-                                    className="w-full mt-2 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600
-                                        text-white font-bold text-sm shadow-lg shadow-orange-500/25
-                                        hover:shadow-orange-500/45 transition-all duration-300
+                                    className="w-full mt-2 py-3.5 rounded-2xl bg-gradient-to-r from-blue-500 to-blue-600
+                                        text-white font-bold text-sm shadow-lg shadow-blue-500/20
+                                        hover:bg-blue-600 transition-all duration-300
                                         disabled:opacity-55 disabled:cursor-not-allowed
                                         flex items-center justify-center gap-2">
                                     {loading
@@ -534,18 +531,18 @@ const Signup = () => {
                                 {accountType !== 'reseller' && (
                                     <motion.button type="button" disabled={loading} onClick={handleGoogleSignup}
                                         whileHover={{ scale: 1.015 }} whileTap={{ scale: 0.975 }}
-                                        className="w-full py-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08]
-                                        border border-orange-500/15 hover:border-orange-500/35
-                                        text-white font-semibold text-sm transition-all duration-300
-                                        flex items-center justify-center gap-3 disabled:opacity-50">
-                                        <FaGoogle size={15} className="text-orange-400" />
+                                        className="w-full py-3.5 rounded-2xl bg-white hover:bg-slate-50
+                                        border border-slate-200 hover:border-blue-300
+                                        text-slate-700 font-semibold text-sm transition-all duration-300
+                                        flex items-center justify-center gap-3 disabled:opacity-50 cursor-pointer shadow-xs">
+                                        <FaGoogle size={15} className="text-blue-600" />
                                         Continue with Google
                                     </motion.button>
                                 )}
 
-                                <p className="text-center text-orange-300/30 text-xs pt-1">
+                                <p className="text-center text-slate-500 text-xs pt-1">
                                     Already have an account?{' '}
-                                    <Link to="/signin" className="text-orange-400 hover:text-orange-300 font-semibold transition-colors duration-200">
+                                    <Link to="/signin" className="text-blue-600 hover:text-blue-700 font-semibold transition-colors duration-200">
                                         Sign in
                                     </Link>
                                 </p>

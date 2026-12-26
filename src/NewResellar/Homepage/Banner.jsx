@@ -90,7 +90,7 @@ const Banner = () => {
         <div className="w-full h-40 flex flex-col items-center justify-center gap-3 bg-[#0c0400]">
             <p className="text-red-400 text-sm">{error}</p>
             <button onClick={fetchBanners}
-                className="px-5 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl transition-colors">
+                className="px-5 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-bold rounded-xl transition-colors">
                 Retry
             </button>
         </div>
@@ -104,7 +104,7 @@ const Banner = () => {
 
     return (
         <div
-            className="relative w-full  overflow-hidden bg-[#0c0400]"
+            className="relative mx-2.5 mt-2 sm:mx-0 sm:mt-0 rounded-2xl sm:rounded-none overflow-hidden bg-slate-950 shadow-sm sm:shadow-none"
             style={{ maxHeight: 400 }}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
@@ -142,12 +142,12 @@ const Banner = () => {
                     <motion.button
                         onClick={prev}
                         whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 z-20
+                        className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20
                             w-9 h-9 rounded-full
-                            bg-black/35 hover:bg-green-500/80
-                            border border-white/10 hover:border-green-400/50
+                            bg-black/35 hover:bg-blue-500/80
+                            border border-white/10 hover:border-blue-400/50
                             text-white backdrop-blur-sm
-                            flex items-center justify-center
+                            items-center justify-center
                             transition-colors duration-200 shadow-lg"
                         aria-label="Previous"
                     >
@@ -158,12 +158,12 @@ const Banner = () => {
                     <motion.button
                         onClick={next}
                         whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 z-20
+                        className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20
                             w-9 h-9 rounded-full
-                            bg-black/35 hover:bg-green-500/80
-                            border border-white/10 hover:border-green-400/50
+                            bg-black/35 hover:bg-blue-500/80
+                            border border-white/10 hover:border-blue-400/50
                             text-white backdrop-blur-sm
-                            flex items-center justify-center
+                            items-center justify-center
                             transition-colors duration-200 shadow-lg"
                         aria-label="Next"
                     >
@@ -185,7 +185,7 @@ const Banner = () => {
                             }}
                             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                             className={`h-[6px] rounded-full transition-colors duration-200
-                                ${i === current ? 'bg-green-500' : 'bg-white hover:bg-green-300'}`}
+                                ${i === current ? 'bg-blue-500' : 'bg-white hover:bg-blue-300'}`}
                             aria-label={`Go to slide ${i + 1}`}
                         />
                     ))}

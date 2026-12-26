@@ -22,8 +22,9 @@ const Search = () => {
         setLoading(true);
         setError(null);
         try {
+            const base_url = import.meta.env.VITE_BASE_URL;
             const response = await fetch(
-                `http://localhost:5000/search?q=${encodeURIComponent(searchText)}&page=${currentPage}&limit=${limit}&sortBy=${currentSort}`
+                `${base_url}/search?q=${encodeURIComponent(searchText)}&page=${currentPage}&limit=${limit}&sortBy=${currentSort}`
             );
 
             if (!response.ok) {
@@ -40,25 +41,19 @@ const Search = () => {
         }
     }, [limit]);
 
-    // যখনই নতুন কোনো কিওয়ার্ড দিয়ে সার্চ করা হবে
+    // যখনই নতুন কোনো কিওয়ার্ড বা পেজ/সর্ট চেঞ্জ হবে
     useEffect(() => {
         if (stateValue) {
-            setPage(1);
-            setSortBy(''); // নতুন সার্চে সর্ট অপশন ডিফল্ট করে দেওয়া হলো
-            fetchProducts(stateValue, 1, '');
+            fetchProducts(stateValue, page, sortBy);
         } else {
             setProducts([]);
         }
-    }, [stateValue, fetchProducts]);
+    }, [stateValue, page, sortBy, fetchProducts]);
 
-    // যখন ইউজার Next/Previous পেজ অথবা Sorting অপশন চেঞ্জ করবে
     useEffect(() => {
-        if (stateValue && (page > 1 || sortBy !== '')) {
-            fetchProducts(stateValue, page, sortBy);
-        } else if (stateValue && page === 1 && sortBy === '') {
-            fetchProducts(stateValue, 1, '');
-        }
-    }, [page, sortBy, stateValue, fetchProducts]);
+        setPage(1);
+        setSortBy('');
+    }, [stateValue]);
 
     // সর্ট হ্যান্ডেলার ফাংশন
     const handleSortChange = (e) => {
@@ -70,11 +65,11 @@ const Search = () => {
         <div className="w-full px-4 sm:px-6 lg:px-8 py-8 min-h-screen bg-gray-50 text-gray-800">
 
             {/* সার্চ হেডার এবং সর্টিং ড্রপডাউন */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-green-200 mb-8 w-full">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-blue-200 mb-8 w-full">
                 {/* Left Side: Search Term & Page Count */}
                 <div className="flex flex-row sm:flex-col justify-between items-center sm:items-start w-full sm:w-auto">
                     <h1 className="text-sm md:text-base font-semibold text-gray-800 truncate max-w-[200px] xs:max-w-[300px] md:max-w-none">
-                        Search Results for: <span className="text-green-600">"{stateValue}"</span>
+                        Search Results for: <span className="text-blue-600">"{stateValue}"</span>
                     </h1>
                     {!loading && products.length > 0 && (
                         <p className="text-xs md:text-sm text-gray-500 bg-gray-100 sm:bg-transparent px-2 py-0.5 sm:px-0 sm:py-0 rounded-md sm:mt-1 font-medium">
@@ -94,7 +89,7 @@ const Search = () => {
                                 id="sort"
                                 value={sortBy}
                                 onChange={handleSortChange}
-                                className="w-full bg-white border border-gray-200 text-gray-700 py-2 pl-3 pr-8 rounded-xl text-xs md:text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 cursor-pointer transition-all appearance-none"
+                                className="w-full bg-white border border-gray-200 text-gray-700 py-2 pl-3 pr-8 rounded-xl text-xs md:text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer transition-all appearance-none"
                             >
                                 <option value="">Best Match (Relevance)</option>
                                 <option value="priceLow">Price: Low to High</option>
@@ -116,7 +111,7 @@ const Search = () => {
             {/* ── 💻 1. LOADING STATE ── */}
             {loading && (
                 <div className="flex flex-col items-center justify-center py-20 space-y-4">
-                    <div className="w-10 h-10 border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
                     <p className="text-gray-500 text-sm font-medium animate-pulse">Searching products, please wait...</p>
                 </div>
             )}
@@ -159,13 +154,13 @@ const Search = () => {
                             className={`px-4 py-2 text-sm font-semibold rounded-xl border transition-all duration-200
                                 ${page === 1
                                     ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
-                                    : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:text-green-600'
+                                    : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:text-blue-600'
                                 }`}
                         >
                             Previous
                         </button>
 
-                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-green-50 text-green-600 font-bold border border-green-200 text-sm">
+                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 text-blue-600 font-bold border border-blue-200 text-sm">
                             {page}
                         </div>
 
@@ -175,7 +170,7 @@ const Search = () => {
                             className={`px-4 py-2 text-sm font-semibold rounded-xl border transition-all duration-200
                                 ${products.length < limit
                                     ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
-                                    : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:text-green-600'
+                                    : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:text-blue-600'
                                 }`}
                         >
                             Next

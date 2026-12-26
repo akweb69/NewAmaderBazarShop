@@ -2,12 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useAuth } from '../NewResellar/Context/MyContext';
+import toast from 'react-hot-toast'; // Ensure you have react-hot-toast installed
+import Loader from '../Loader/Loader';
 
 const CodProductDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const base_url = import.meta.env.VITE_BASE_URL;
+    const { currentUser, currentUserLoading } = useAuth();
 
+    // Original States
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
@@ -17,6 +22,18 @@ const CodProductDetails = () => {
     const [quantity, setQuantity] = useState(1);
     const [activeTab, setActiveTab] = useState('description');
     const [imageZoomed, setImageZoomed] = useState(false);
+
+    // New States for Checkout
+    const [showCheckout, setShowCheckout] = useState(false);
+    const [formData, setFormData] = useState({
+        name: currentUser?.displayName || currentUser?.name || '',
+        phone: currentUser?.phoneNumber || currentUser?.phone || '',
+        address: '',
+        city: '',
+        notes: ''
+    });
+    const [placingOrder, setPlacingOrder] = useState(false);
+    const [orderSuccess, setOrderSuccess] = useState(false);
 
     useEffect(() => {
         const fetch = async () => {
@@ -37,18 +54,75 @@ const CodProductDetails = () => {
         if (id) fetch();
     }, [id, base_url]);
 
+    // Toggle to Checkout Page
+    const handleOrder = () => {
+        if (!product) return;
+        if (product.sizes?.length > 0 && !selectedSize) return toast.error('Please select a size');
+        if (product.colors?.length > 0 && !selectedColor) return toast.error('Please select a color');
+        if (quantity < 1) return toast.error('Please select a quantity');
+
+        setShowCheckout(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Confirm Order API Call
+    const handleConfirmOrder = async () => {
+        if (!formData.name.trim()) return toast.error('Please enter your full name');
+        if (!formData.phone.trim()) return toast.error('Please enter your phone number');
+        if (!formData.address.trim()) return toast.error('Please enter your delivery address');
+        if (!formData.city.trim()) return toast.error('Please enter your city/area');
+
+        setPlacingOrder(true);
+        try {
+            const orderData = {
+                userEmail: currentUser?.email,
+                customerName: formData.name,
+                customerPhone: formData.phone,
+                customerAddress: formData.address,
+                customerCity: formData.city,
+                orderNotes: formData.notes,
+                product,
+                selectedSize,
+                selectedColor,
+                quantity,
+                product_total_price: (selectedSize?.price || product.price) * quantity,
+                delivery_charge: delivery_Charge || 0,
+                grand_total: ((selectedSize?.price || product.price) * quantity) + (delivery_Charge || 0),
+                paymentMethod: 'COD',
+                orderStatus: 'Pending',
+                orderDate: new Date().toISOString(),
+                orderTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            };
+
+            // Adjust the endpoint '/cod-order' as per your backend API
+            const res = await axios.post(`${base_url}/cod_order_management`, orderData);
+
+            if (res.data) {
+                setOrderSuccess(true);
+            } else {
+                throw new Error('Order failed');
+            }
+        } catch (err) {
+            toast.error(err?.response?.data?.message || 'Failed to place order. Please try again.');
+        } finally {
+            setPlacingOrder(false);
+        }
+    };
+
+    // Cancel Checkout & Toggle Back
+    const handleCancelCheckout = () => {
+        setShowCheckout(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     if (loading) return (
-        <div className="min-h-screen flex items-center justify-center" style={{ background: '#f8fdf9' }}>
-            <style>{`@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Lato:wght@300;400;700&display=swap');`}</style>
-            <div className="flex flex-col items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl border-2 border-green-200 border-t-green-600 animate-spin" />
-                <p className="text-green-700 text-sm font-medium" style={{ fontFamily: "'Outfit', sans-serif" }}>Loading product...</p>
-            </div>
+        <div className="">
+            <Loader />
         </div>
     );
 
     if (error || !product) return (
-        <div className="min-h-screen flex flex-col items-center justify-center gap-5" style={{ background: '#f8fdf9' }}>
+        <div className="min-h-screen flex flex-col items-center justify-center gap-5" style={{ background: '#f8faff' }}>
             <style>{`@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Lato:wght@300;400;700&display=swap');`}</style>
             <div className="w-20 h-20 rounded-3xl bg-red-50 flex items-center justify-center">
                 <svg className="w-9 h-9 text-red-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,7 +135,7 @@ const CodProductDetails = () => {
             </div>
             <button onClick={() => navigate(-1)}
                 className="px-6 py-2.5 text-sm font-semibold text-white rounded-xl"
-                style={{ background: 'linear-gradient(135deg, #16a34a, #15803d)' }}>
+                style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8)' }}>
                 ← Go Back
             </button>
         </div>
@@ -87,8 +161,259 @@ const CodProductDetails = () => {
         ...(sizes.length > 0 ? [{ key: 'sizes', label: 'Size Guide' }] : []),
     ];
 
+    // ─────────────────────────────────────────────────────────────
+    // ── CHECKOUT VIEW (Toggled when Order Now is clicked) ──
+    // ─────────────────────────────────────────────────────────────
+    if (showCheckout) {
+        return (
+            <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8" style={{ background: '#f8faff' }}>
+                <style>{`@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Lato:wght@300;400;700&display=swap');`}</style>
+
+                <div className="max-w-6xl mx-auto">
+                    {/* Header */}
+                    <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex items-center justify-between mb-8"
+                    >
+                        <div>
+                            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                                Checkout
+                            </h1>
+                            <p className="text-gray-500 text-sm mt-1">Complete your order details below</p>
+                        </div>
+                        <button
+                            onClick={handleCancelCheckout}
+                            className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-gray-600 bg-white rounded-xl border border-gray-200 hover:from-blue-600 hover:to-blue-700 transition-all"
+                        >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                            </svg>
+                            Back to Product
+                        </button>
+                    </motion.div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        {/* Left: Delivery Details Form */}
+                        <motion.div
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.1 }}
+                            className="lg:col-span-2 bg-white rounded-2xl p-6 sm:p-8 shadow-sm"
+                            style={{ border: '1px solid rgba(37,99,235,0.12)' }}
+                        >
+                            <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                                <span className="w-8 h-8 rounded-lg text-blue-600 text-blue-600 flex items-center justify-center text-sm font-bold">1</span>
+                                Delivery Information
+                            </h2>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div className="md:col-span-2">
+                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Full Name *</label>
+                                    <input
+                                        type="text"
+                                        placeholder="Enter your full name"
+                                        value={formData.name}
+                                        onChange={e => setFormData({ ...formData, name: e.target.value })}
+                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:border-blue-500 outline-none transition-all text-gray-700 bg-gray-50/50"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Phone Number *</label>
+                                    <input
+                                        type="tel"
+                                        placeholder="01XXXXXXXXX"
+                                        value={formData.phone}
+                                        onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:border-blue-500 outline-none transition-all text-gray-700 bg-gray-50/50"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">City / Area *</label>
+                                    <input
+                                        type="text"
+                                        placeholder="e.g., Dhaka, Mirpur"
+                                        value={formData.city}
+                                        onChange={e => setFormData({ ...formData, city: e.target.value })}
+                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:border-blue-500 outline-none transition-all text-gray-700 bg-gray-50/50"
+                                    />
+                                </div>
+                                <div className="md:col-span-2">
+                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Delivery Address *</label>
+                                    <textarea
+                                        rows="3"
+                                        placeholder="House no, Road no, Area, Landmark..."
+                                        value={formData.address}
+                                        onChange={e => setFormData({ ...formData, address: e.target.value })}
+                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:border-blue-500 outline-none transition-all text-gray-700 bg-gray-50/50 resize-none"
+                                    />
+                                </div>
+                                <div className="md:col-span-2">
+                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Order Notes (Optional)</label>
+                                    <textarea
+                                        rows="2"
+                                        placeholder="Any special instructions for delivery..."
+                                        value={formData.notes}
+                                        onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:border-blue-500 outline-none transition-all text-gray-700 bg-gray-50/50 resize-none"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Payment Method Info */}
+                            <div className="mt-8 p-4 rounded-xl text-blue-600 border border-blue-500/25 flex items-start gap-3">
+                                <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <span className="text-xl">💵</span>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-blue-600 text-sm">Cash on Delivery (COD)</h4>
+                                    <p className="text-blue-600 text-xs mt-0.5">Pay with cash when your order is delivered.</p>
+                                </div>
+                            </div>
+                        </motion.div>
+
+                        {/* Right: Order Summary */}
+                        <motion.div
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.2 }}
+                            className="lg:col-span-1"
+                        >
+                            <div className="bg-white rounded-2xl p-6 shadow-sm sticky top-8" style={{ border: '1px solid rgba(37,99,235,0.12)' }}>
+                                <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                                    <span className="w-8 h-8 rounded-lg text-blue-600 text-blue-600 flex items-center justify-center text-sm font-bold">2</span>
+                                    Order Summary
+                                </h2>
+
+                                {/* Product Info */}
+                                <div className="flex gap-4 p-3 rounded-xl bg-gray-50 mb-6" style={{ border: '1px solid rgba(0,0,0,0.03)' }}>
+                                    <img src={thumbnail} alt={title} className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />
+                                    <div className="flex-1 min-w-0">
+                                        <h4 className="text-sm font-bold text-gray-800 line-clamp-2 leading-tight">{title}</h4>
+                                        <div className="flex flex-wrap gap-2 mt-2">
+                                            {selectedSize && <span className="text-xs px-2 py-0.5 bg-white border border-gray-200 rounded-md text-gray-600">Size: {selectedSize.name}</span>}
+                                            {selectedColor && <span className="text-xs px-2 py-0.5 bg-white border border-gray-200 rounded-md text-gray-600">Color: {selectedColor}</span>}
+                                        </div>
+                                        <p className="text-xs text-gray-500 mt-1">Qty: {quantity}</p>
+                                    </div>
+                                </div>
+
+                                {/* Price Breakdown */}
+                                <div className="space-y-3 mb-6">
+                                    <div className="flex justify-between text-sm text-gray-600">
+                                        <span>Subtotal</span>
+                                        <span className="font-semibold text-gray-800">৳{((selectedSize?.price || product.price) * quantity).toLocaleString()}</span>
+                                    </div>
+                                    <div className="flex justify-between text-sm text-gray-600">
+                                        <span>Delivery Charge</span>
+                                        <span className="font-semibold text-gray-800">{delivery_Charge > 0 ? `৳${delivery_Charge}` : 'Free'}</span>
+                                    </div>
+                                    <div className="border-t border-dashed border-gray-200 pt-3 flex justify-between items-center">
+                                        <span className="text-base font-bold text-gray-800">Total</span>
+                                        <span className="text-xl font-extrabold text-blue-600" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                                            ৳{(((selectedSize?.price || product.price) * quantity) + (delivery_Charge || 0)).toLocaleString()}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* Action Buttons */}
+                                <div className="flex flex-col gap-3">
+                                    <motion.button
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.97 }}
+                                        onClick={handleConfirmOrder}
+                                        disabled={placingOrder}
+                                        className="w-full py-3.5 text-base font-bold text-white rounded-xl disabled:opacity-70 transition-all flex items-center justify-center gap-2"
+                                        style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8)', boxShadow: '0 4px 20px rgba(37,99,235,0.35)' }}
+                                    >
+                                        {placingOrder ? (
+                                            <>
+                                                <div className="w-5 h-5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                                                Processing...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                                </svg>
+                                                Confirm Order
+                                            </>
+                                        )}
+                                    </motion.button>
+
+                                    <button
+                                        onClick={handleCancelCheckout}
+                                        disabled={placingOrder}
+                                        className="w-full py-3 text-sm font-semibold text-gray-600 rounded-xl border border-gray-200 bg-white hover:border-red-300 hover:text-red-600 transition-all disabled:opacity-50"
+                                    >
+                                        Cancel Order
+                                    </button>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </div>
+                </div>
+
+                {/* Professional Loading Overlay */}
+                <AnimatePresence>
+                    {placingOrder && (
+                        <motion.div
+                            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm"
+                        >
+                            <motion.div
+                                initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }}
+                                className="bg-white p-8 rounded-2xl flex flex-col items-center gap-4 shadow-2xl"
+                            >
+                                <div className="w-12 h-12 rounded-2xl border-2 border-blue-500/30 border-t-blue-600 animate-spin" />
+                                <p className="text-blue-600 font-semibold" style={{ fontFamily: "'Outfit', sans-serif" }}>Placing your order...</p>
+                                <p className="text-gray-400 text-xs">Please do not close this window</p>
+                            </motion.div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                {/* Success Modal */}
+                <AnimatePresence>
+                    {orderSuccess && (
+                        <motion.div
+                            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                            className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+                        >
+                            <motion.div
+                                initial={{ scale: 0.8, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.8, y: 20 }}
+                                className="bg-white p-8 rounded-2xl flex flex-col items-center gap-4 shadow-2xl max-w-sm w-full text-center"
+                            >
+                                <motion.div
+                                    initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                                    className="w-16 h-16 rounded-full bg-blue-500 flex items-center justify-center"
+                                >
+                                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </motion.div>
+                                <h3 className="text-xl font-bold text-gray-800" style={{ fontFamily: "'Outfit', sans-serif" }}>Order Placed Successfully!</h3>
+                                <p className="text-gray-500 text-sm">Your order has been confirmed. We will deliver it to your address soon.</p>
+                                <button
+                                    onClick={() => navigate('/')} // Change '/' to your products page route if needed
+                                    className="mt-2 w-full py-3 text-base font-bold text-white rounded-xl transition-all hover:opacity-90"
+                                    style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8)' }}
+                                >
+                                    Continue Shopping
+                                </button>
+                            </motion.div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
+        );
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // ── ORIGINAL PRODUCT DETAILS VIEW ──
+    // ─────────────────────────────────────────────────────────────
     return (
-        <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8" style={{ background: '#f8fdf9' }}>
+        <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8" style={{ background: '#f8faff' }}>
             <style>{`@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Lato:wght@300;400;700&display=swap');`}</style>
 
             <div className="max-w-6xl mx-auto">
@@ -100,9 +425,9 @@ const CodProductDetails = () => {
                     className="flex items-center gap-2 text-sm text-gray-400 mb-8"
                     style={{ fontFamily: "'Lato', sans-serif" }}
                 >
-                    <Link to="/" className="hover:text-green-600 transition-colors">Home</Link>
+                    <Link to="/" className="hover:text-blue-600 transition-colors">Home</Link>
                     <span>/</span>
-                    <Link to="/cod-products" className="hover:text-green-600 transition-colors">COD Products</Link>
+                    <Link to="/cod_products" className="hover:text-blue-600 transition-colors">COD Products</Link>
                     <span>/</span>
                     <span className="text-gray-700 font-medium line-clamp-1">{title}</span>
                 </motion.nav>
@@ -122,7 +447,7 @@ const CodProductDetails = () => {
                             className="relative rounded-2xl overflow-hidden bg-white cursor-zoom-in"
                             style={{
                                 aspectRatio: '1/1',
-                                border: '1px solid rgba(22,163,74,0.12)',
+                                border: '1px solid rgba(37,99,235,0.12)',
                                 boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
                             }}
                             onClick={() => setImageZoomed(true)}
@@ -144,7 +469,7 @@ const CodProductDetails = () => {
                             <div className="absolute top-4 left-4 flex flex-col gap-2">
                                 {discount && (
                                     <span className="px-3 py-1 text-sm font-bold text-white rounded-full"
-                                        style={{ background: 'linear-gradient(135deg, #16a34a, #15803d)' }}>
+                                        style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8)' }}>
                                         -{discount}% OFF
                                     </span>
                                 )}
@@ -155,8 +480,8 @@ const CodProductDetails = () => {
 
                             {/* COD badge */}
                             <div className="absolute top-4 right-4">
-                                <span className="flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-green-700 bg-green-50 border border-green-200 rounded-full">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                                <span className="flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-full">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
                                     COD Available
                                 </span>
                             </div>
@@ -192,9 +517,9 @@ const CodProductDetails = () => {
                                     <button key={idx} onClick={() => setActiveImage(idx)}
                                         className={`flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden transition-all
                                             ${activeImage === idx
-                                                ? 'ring-2 ring-green-500 ring-offset-1'
+                                                ? 'ring-2 ring-blue-500 ring-offset-1'
                                                 : 'opacity-60 hover:opacity-100'}`}
-                                        style={{ border: '1px solid rgba(22,163,74,0.15)' }}
+                                        style={{ border: '1px solid rgba(37,99,235,0.15)' }}
                                     >
                                         <img src={img} alt={`img-${idx}`} className="w-full h-full object-cover" />
                                     </button>
@@ -220,17 +545,17 @@ const CodProductDetails = () => {
                             {/* Stock status */}
                             <div className="flex items-center gap-2">
                                 <span className={`inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1 rounded-full
-                                    ${displayStock > 0 ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-600 border border-red-200'}`}>
-                                    <span className={`w-1.5 h-1.5 rounded-full ${displayStock > 0 ? 'bg-green-500' : 'bg-red-400'}`} />
+                                    ${displayStock > 0 ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-red-50 text-red-600 border border-red-200'}`}>
+                                    <span className={`w-1.5 h-1.5 rounded-full ${displayStock > 0 ? 'bg-blue-500' : 'bg-red-400'}`} />
                                     {displayStock > 0 ? `${displayStock} in stock` : 'Out of stock'}
                                 </span>
                             </div>
                         </div>
 
                         {/* Price */}
-                        <div className="p-4 rounded-2xl" style={{ background: 'linear-gradient(135deg, rgba(22,163,74,0.06), rgba(22,163,74,0.03))', border: '1px solid rgba(22,163,74,0.15)' }}>
+                        <div className="p-4 rounded-2xl" style={{ background: 'linear-gradient(135deg, rgba(37,99,235,0.06), rgba(37,99,235,0.03))', border: '1px solid rgba(37,99,235,0.15)' }}>
                             <div className="flex items-baseline gap-3">
-                                <span className="text-4xl font-extrabold text-green-700"
+                                <span className="text-4xl font-extrabold text-blue-700"
                                     style={{ fontFamily: "'Outfit', sans-serif" }}>
                                     ৳{displayPrice?.toLocaleString()}
                                 </span>
@@ -238,7 +563,7 @@ const CodProductDetails = () => {
                                     <span className="text-lg text-gray-400 line-through">৳{displayOriginal?.toLocaleString()}</span>
                                 )}
                                 {discount && (
-                                    <span className="text-sm font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">
+                                    <span className="text-sm font-bold text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">
                                         Save {discount}%
                                     </span>
                                 )}
@@ -247,7 +572,7 @@ const CodProductDetails = () => {
                                 {delivery_Charge > 0 ? (
                                     <span>Delivery: <strong className="text-gray-700">৳{delivery_Charge}</strong></span>
                                 ) : (
-                                    <span className="text-green-600 font-semibold">✓ Free Delivery</span>
+                                    <span className="text-blue-600 font-semibold">✓ Free Delivery</span>
                                 )}
                                 {weight > 0 && <span>Weight: <strong className="text-gray-700">{weight}kg</strong></span>}
                             </div>
@@ -258,15 +583,15 @@ const CodProductDetails = () => {
                             <div>
                                 <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3"
                                     style={{ fontFamily: "'Lato', sans-serif" }}>
-                                    Color: <span className="text-green-700 normal-case font-semibold tracking-normal text-sm">{selectedColor}</span>
+                                    Color: <span className="text-blue-700 normal-case font-semibold tracking-normal text-sm">{selectedColor}</span>
                                 </p>
                                 <div className="flex flex-wrap gap-2">
                                     {colors.map((c, i) => (
                                         <button key={i} onClick={() => setSelectedColor(c)}
                                             className={`px-4 py-2 text-sm font-medium rounded-xl border transition-all
                                                 ${selectedColor === c
-                                                    ? 'border-green-500 bg-green-50 text-green-700 shadow-sm'
-                                                    : 'border-gray-200 text-gray-600 hover:border-green-300 hover:text-green-700 bg-white'}`}>
+                                                    ? 'border-blue-500 bg-blue-50 text-blue-700 shadow-sm'
+                                                    : 'border-gray-200 text-gray-600 hover:border-blue-300 hover:text-blue-700 bg-white'}`}>
                                             {c}
                                         </button>
                                     ))}
@@ -279,7 +604,7 @@ const CodProductDetails = () => {
                             <div>
                                 <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3"
                                     style={{ fontFamily: "'Lato', sans-serif" }}>
-                                    Size: <span className="text-green-700 normal-case font-semibold tracking-normal text-sm">{selectedSize?.name}</span>
+                                    Size: <span className="text-blue-700 normal-case font-semibold tracking-normal text-sm">{selectedSize?.name}</span>
                                 </p>
                                 <div className="flex flex-wrap gap-2">
                                     {sizes.map((s, i) => (
@@ -287,10 +612,10 @@ const CodProductDetails = () => {
                                             disabled={s.stock === 0}
                                             className={`min-w-[52px] px-4 py-2.5 text-sm font-bold rounded-xl border transition-all relative
                                                 ${selectedSize?.name === s.name
-                                                    ? 'border-green-500 bg-green-600 text-white shadow-md'
+                                                    ? 'border-blue-500 bg-blue-600 text-white shadow-md'
                                                     : s.stock === 0
                                                         ? 'border-gray-200 text-gray-300 cursor-not-allowed bg-white'
-                                                        : 'border-gray-200 text-gray-700 hover:border-green-400 bg-white hover:bg-green-50'}`}>
+                                                        : 'border-gray-200 text-gray-700 hover:border-blue-400 bg-white hover:bg-blue-50'}`}>
                                             {s.name}
                                             {s.stock === 0 && (
                                                 <span className="absolute inset-0 flex items-center justify-center">
@@ -309,20 +634,20 @@ const CodProductDetails = () => {
                                 style={{ fontFamily: "'Lato', sans-serif" }}>Quantity</p>
                             <div className="flex items-center gap-3">
                                 <div className="flex items-center bg-white rounded-xl overflow-hidden"
-                                    style={{ border: '1px solid rgba(22,163,74,0.2)' }}>
+                                    style={{ border: '1px solid rgba(37,99,235,0.2)' }}>
                                     <button onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                                        className="w-10 h-10 flex items-center justify-center text-gray-600 hover:text-green-700 hover:bg-green-50 transition-all text-xl font-light">
+                                        className="w-10 h-10 flex items-center justify-center text-gray-600 hover:text-blue-700 hover:bg-blue-50 transition-all text-xl font-light">
                                         −
                                     </button>
                                     <span className="w-12 text-center text-gray-900 font-bold text-base"
                                         style={{ fontFamily: "'Outfit', sans-serif" }}>{quantity}</span>
                                     <button onClick={() => setQuantity(q => q + 1)}
-                                        className="w-10 h-10 flex items-center justify-center text-gray-600 hover:text-green-700 hover:bg-green-50 transition-all text-xl font-light">
+                                        className="w-10 h-10 flex items-center justify-center text-gray-600 hover:text-blue-700 hover:bg-blue-50 transition-all text-xl font-light">
                                         +
                                     </button>
                                 </div>
                                 <span className="text-sm text-gray-400">
-                                    Total: <span className="text-green-700 font-bold">৳{(displayPrice * quantity).toLocaleString()}</span>
+                                    Total: <span className="text-blue-700 font-bold">৳{(displayPrice * quantity).toLocaleString()}</span>
                                 </span>
                             </div>
                         </div>
@@ -330,11 +655,12 @@ const CodProductDetails = () => {
                         {/* CTA Buttons */}
                         <div className="flex flex-col sm:flex-row gap-3">
                             <motion.button
+                                onClick={handleOrder}
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.97 }}
                                 disabled={isOutOfStock}
                                 className="flex-1 py-3.5 text-base font-bold text-white rounded-2xl disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
-                                style={{ background: 'linear-gradient(135deg, #16a34a, #15803d)', boxShadow: '0 4px 20px rgba(22,163,74,0.35)' }}
+                                style={{ background: 'linear-gradient(135deg, #2563eb, #1d4ed8)', boxShadow: '0 4px 20px rgba(37,99,235,0.35)' }}
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -347,7 +673,7 @@ const CodProductDetails = () => {
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.97 }}
                                 onClick={() => navigate(-1)}
-                                className="px-6 py-3.5 text-base font-semibold text-gray-600 rounded-2xl border border-gray-200 bg-white hover:border-green-300 hover:text-green-700 transition-all"
+                                className="px-6 py-3.5 text-base font-semibold text-gray-600 rounded-2xl border border-gray-200 bg-white hover:border-blue-300 hover:text-blue-700 transition-all"
                             >
                                 ← Back
                             </motion.button>
@@ -361,7 +687,7 @@ const CodProductDetails = () => {
                                 { icon: '✅', label: 'Quality Assured' },
                             ].map(b => (
                                 <div key={b.label} className="flex flex-col items-center gap-1.5 p-3 bg-white rounded-xl text-center"
-                                    style={{ border: '1px solid rgba(22,163,74,0.1)' }}>
+                                    style={{ border: '1px solid rgba(37,99,235,0.1)' }}>
                                     <span className="text-xl">{b.icon}</span>
                                     <span className="text-xs text-gray-500 font-medium leading-tight">{b.label}</span>
                                 </div>
@@ -376,20 +702,20 @@ const CodProductDetails = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
                     className="bg-white rounded-2xl overflow-hidden"
-                    style={{ border: '1px solid rgba(22,163,74,0.12)', boxShadow: '0 4px 24px rgba(0,0,0,0.04)' }}
+                    style={{ border: '1px solid rgba(37,99,235,0.12)', boxShadow: '0 4px 24px rgba(0,0,0,0.04)' }}
                 >
                     {/* Tab bar */}
                     <div className="flex border-b border-gray-100 px-2 pt-2 gap-1">
                         {tabs.map(tab => (
                             <button key={tab.key} onClick={() => setActiveTab(tab.key)}
                                 className={`relative px-6 py-3 text-sm font-semibold transition-all rounded-t-xl
-                                    ${activeTab === tab.key ? 'text-green-700' : 'text-gray-400 hover:text-gray-600'}`}
+                                    ${activeTab === tab.key ? 'text-blue-700' : 'text-gray-400 hover:text-gray-600'}`}
                                 style={{ fontFamily: "'Outfit', sans-serif" }}
                             >
                                 {tab.label}
                                 {activeTab === tab.key && (
                                     <motion.div layoutId="activeTab"
-                                        className="absolute bottom-0 left-0 right-0 h-0.5 bg-green-500 rounded-full" />
+                                        className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500 rounded-full" />
                                 )}
                             </button>
                         ))}
@@ -421,8 +747,8 @@ const CodProductDetails = () => {
                                     ) : (
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             {specifications.map((spec, i) => (
-                                                <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-green-50/50"
-                                                    style={{ border: '1px solid rgba(22,163,74,0.1)' }}>
+                                                <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-blue-50/50"
+                                                    style={{ border: '1px solid rgba(37,99,235,0.1)' }}>
                                                     <span className="text-xs font-bold text-gray-500 uppercase tracking-wider min-w-[80px]"
                                                         style={{ fontFamily: "'Lato', sans-serif" }}>
                                                         {spec.key}
@@ -439,7 +765,7 @@ const CodProductDetails = () => {
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-sm">
                                         <thead>
-                                            <tr className="border-b border-green-100">
+                                            <tr className="border-b border-blue-100">
                                                 {['Size', 'Stock', 'Price', 'Orig. Price', 'Weight', 'Delivery'].map(h => (
                                                     <th key={h} className="py-3 px-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                                                         style={{ fontFamily: "'Lato', sans-serif" }}>{h}</th>
@@ -449,8 +775,8 @@ const CodProductDetails = () => {
                                         <tbody>
                                             {sizes.map((s, i) => (
                                                 <tr key={i}
-                                                    className={`border-b border-gray-50 transition-colors ${selectedSize?.name === s.name ? 'bg-green-50' : 'hover:bg-gray-50'}`}>
-                                                    <td className="py-3 px-4 font-bold text-green-700">{s.name || '—'}</td>
+                                                    className={`border-b border-gray-50 transition-colors ${selectedSize?.name === s.name ? 'bg-blue-50' : 'hover:bg-gray-50'}`}>
+                                                    <td className="py-3 px-4 font-bold text-blue-700">{s.name || '—'}</td>
                                                     <td className="py-3 px-4 text-gray-600">{s.stock ?? '—'}</td>
                                                     <td className="py-3 px-4 text-gray-700 font-semibold">{s.price > 0 ? `৳${s.price}` : '—'}</td>
                                                     <td className="py-3 px-4 text-gray-400">{s.originalPrice > 0 ? `৳${s.originalPrice}` : '—'}</td>

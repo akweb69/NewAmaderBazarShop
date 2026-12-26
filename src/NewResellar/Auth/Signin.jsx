@@ -11,6 +11,7 @@ import {
     signInWithEmailAndPassword,
     GoogleAuthProvider,
     signInWithPopup,
+    sendPasswordResetEmail,
 } from 'firebase/auth';
 
 // ── react-icons ───────────────────────────────────────────────────────────────
@@ -47,18 +48,18 @@ const Spinner = ({ size = 16 }) => (
 // ─── Input Field ──────────────────────────────────────────────────────────────
 const Field = ({ Icon, label, name, type = 'text', value, onChange, placeholder, required, delay, rightEl }) => (
     <motion.div variants={fadeUp} custom={delay} className="flex flex-col gap-1.5">
-        <label className="text-[10px] font-bold text-orange-300 uppercase tracking-widest">{label}</label>
+        <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">{label}</label>
         <div className="relative">
             {Icon && (
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-orange-400 pointer-events-none">
-                    <Icon size={14} />
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-600 pointer-events-none">
+                    <Icon size={15} />
                 </span>
             )}
             <input type={type} name={name} value={value} onChange={onChange}
                 placeholder={placeholder} required={required}
-                className="w-full bg-white/[0.04] border border-orange-500/20 focus:border-orange-500
-                    rounded-xl pl-10 pr-11 py-3 text-white placeholder-white/20 text-sm outline-none
-                    transition-all duration-300 focus:bg-orange-950/25 focus:ring-2 focus:ring-orange-500/20" />
+                className="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500
+                    rounded-xl pl-10 pr-11 py-3 text-slate-900 placeholder-slate-400 text-sm outline-none
+                    transition-all duration-200 focus:ring-2 focus:ring-blue-500/20" />
             {rightEl && (
                 <span className="absolute right-3.5 top-1/2 -translate-y-1/2">{rightEl}</span>
             )}
@@ -69,19 +70,19 @@ const Field = ({ Icon, label, name, type = 'text', value, onChange, placeholder,
 // ─── Divider ──────────────────────────────────────────────────────────────────
 const Divider = ({ label }) => (
     <div className="flex items-center gap-3 my-1">
-        <div className="flex-1 h-px bg-orange-500/15" />
-        <span className="text-orange-400/40 text-[11px] font-medium whitespace-nowrap">{label}</span>
-        <div className="flex-1 h-px bg-orange-500/15" />
+        <div className="flex-1 h-px bg-slate-200" />
+        <span className="text-slate-400 text-[11px] font-medium whitespace-nowrap">{label}</span>
+        <div className="flex-1 h-px bg-slate-200" />
     </div>
 );
 
 // ─── Feature Row ──────────────────────────────────────────────────────────────
 const Feature = ({ Icon, text, delay }) => (
     <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={delay} className="flex items-center gap-3 mb-3">
-        <span className="w-7 h-7 rounded-lg bg-orange-500/15 flex items-center justify-center text-orange-400 flex-shrink-0">
+        <span className="w-7 h-7 rounded-lg bg-blue-100 border border-blue-200/70 flex items-center justify-center text-blue-600 flex-shrink-0">
             <Icon size={13} />
         </span>
-        <span className="text-orange-200/50 text-sm">{text}</span>
+        <span className="text-slate-700 text-sm font-medium">{text}</span>
     </motion.div>
 );
 
@@ -97,9 +98,9 @@ const FloatingOrb = ({ className, delay = 0, duration = 6 }) => (
 // ─── Stat Pill ────────────────────────────────────────────────────────────────
 const StatPill = ({ value, label, delay }) => (
     <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={delay}
-        className="flex flex-col items-center px-5 py-3 rounded-2xl bg-orange-500/10 border border-orange-500/15">
-        <span className="text-orange-400 font-black text-lg leading-none">{value}</span>
-        <span className="text-orange-200/40 text-[10px] mt-0.5 whitespace-nowrap">{label}</span>
+        className="flex flex-col items-center px-3 py-2.5 rounded-2xl bg-white border border-blue-100 shadow-xs">
+        <span className="text-blue-600 font-black text-base sm:text-lg leading-none">{value}</span>
+        <span className="text-slate-500 text-[10px] mt-1 whitespace-nowrap font-medium">{label}</span>
     </motion.div>
 );
 
@@ -108,6 +109,7 @@ const StatPill = ({ value, label, delay }) => (
 // (e.g. upsert). If it always inserts, you can skip this on signin.
 const saveUserToDB = async (userCredential, extra = {}) => {
     const { uid, email, phoneNumber, displayName, photoURL } = userCredential.user;
+
     const user = {
         uid,
         email: email || null,
@@ -173,7 +175,7 @@ const Signin = () => {
             };
 
             console.log('✅ Signin Data:', finalData);
-            toast.success(`Welcome back, ${displayName || 'User'}!`);
+            toast.success(`Welcome back, ${displayName || 'User'}!`, { id: t });
             navigate('/');
         } catch (err) {
             console.error(err);
@@ -222,29 +224,22 @@ const Signin = () => {
                 position="top-right"
                 toastOptions={{
                     style: {
-                        background: '#1a0800', color: '#fff',
-                        border: '1px solid rgba(249,115,22,0.35)',
+                        background: '#ffffff', color: '#0f172a',
+                        border: '1px solid rgba(37,99,235,0.2)',
                         borderRadius: '12px', fontSize: '13px',
                     },
-                    success: { iconTheme: { primary: '#f97316', secondary: '#1a0800' } },
-                    error: { iconTheme: { primary: '#ef4444', secondary: '#1a0800' } },
-                    loading: { iconTheme: { primary: '#f97316', secondary: '#1a0800' } },
+                    success: { iconTheme: { primary: '#2563eb', secondary: '#ffffff' } },
+                    error: { iconTheme: { primary: '#ef4444', secondary: '#ffffff' } },
+                    loading: { iconTheme: { primary: '#2563eb', secondary: '#ffffff' } },
                 }}
             />
 
-            <div className="min-h-screen w-full bg-[#0c0400] flex items-center justify-center relative overflow-hidden px-4 py-10">
+            <div className="min-h-screen w-full bg-white flex items-center justify-center relative overflow-hidden px-4 py-10">
 
-                {/* Atmosphere */}
+                {/* Subtle Light Atmosphere */}
                 <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                    <div className="absolute -top-60 -left-60 w-[640px] h-[640px] rounded-full bg-orange-700/8 blur-[140px]" />
-                    <div className="absolute -bottom-60 -right-60 w-[640px] h-[640px] rounded-full bg-orange-900/10 blur-[140px]" />
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full bg-orange-600/5 blur-[100px]" />
-                    <div className="absolute inset-0 opacity-[0.022]"
-                        style={{ backgroundImage: 'linear-gradient(#f97316 1px,transparent 1px),linear-gradient(90deg,#f97316 1px,transparent 1px)', backgroundSize: '44px 44px' }} />
-                    <FloatingOrb className="w-3 h-3 bg-orange-500/30 top-1/4 left-16" delay={0} duration={5} />
-                    <FloatingOrb className="w-2 h-2 bg-orange-400/20 top-1/3 left-1/3" delay={1.5} duration={7} />
-                    <FloatingOrb className="w-4 h-4 bg-orange-600/20 bottom-1/4 right-24" delay={0.8} duration={6} />
-                    <FloatingOrb className="w-2 h-2 bg-orange-300/25 bottom-1/3 right-1/3" delay={2} duration={5.5} />
+                    <div className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full bg-blue-100/70 blur-[120px]" />
+                    <div className="absolute -bottom-40 -right-40 w-[500px] h-[500px] rounded-full bg-sky-100/70 blur-[120px]" />
                 </div>
 
                 {/* Card */}
@@ -252,7 +247,7 @@ const Signin = () => {
                     initial={{ opacity: 0, scale: 0.95, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative w-full max-w-5xl bg-white/[0.025] backdrop-blur-2xl border border-orange-500/10 rounded-3xl shadow-2xl overflow-hidden"
+                    className="relative w-full max-w-5xl bg-white border border-slate-200/90 rounded-3xl shadow-xl shadow-blue-950/5 overflow-hidden"
                 >
                     <div className="flex flex-col lg:flex-row min-h-[580px]">
 
@@ -261,34 +256,34 @@ const Signin = () => {
                             initial={{ opacity: 0, x: -44 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                            className="relative lg:w-5/12 flex flex-col justify-between p-8 lg:p-12
-                                bg-gradient-to-br from-orange-600/15 via-orange-900/8 to-transparent
-                                border-b lg:border-b-0 lg:border-r border-orange-500/10 overflow-hidden"
+                            className="relative lg:w-5/12 flex flex-col justify-between p-8 lg:p-10
+                                bg-gradient-to-br from-blue-50 via-slate-50 to-sky-50
+                                border-b lg:border-b-0 lg:border-r border-slate-200/80 overflow-hidden"
                         >
                             {/* Decorative rings */}
-                            <div className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full border border-orange-500/10 pointer-events-none" />
-                            <div className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full border border-orange-500/8 pointer-events-none" />
+                            <div className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full border border-blue-200/70 pointer-events-none" />
+                            <div className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full border border-blue-200/70 pointer-events-none" />
 
                             <div>
                                 {/* Logo */}
                                 <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}
-                                    className="flex items-center gap-3 mb-10">
-                                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center shadow-lg shadow-orange-600/30">
+                                    className="flex items-center gap-3 mb-8">
+                                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center shadow-md shadow-blue-600/20">
                                         <FaStore size={15} className="text-white" />
                                     </div>
-                                    <span className="text-white font-black text-xl tracking-tight">AmaderBazarShop</span>
+                                    <span className="text-slate-900 font-black text-xl tracking-tight">AmaderBazarShop</span>
                                 </motion.div>
 
                                 <motion.h1 variants={fadeUp} initial="hidden" animate="visible" custom={1}
-                                    className="text-3xl lg:text-[2.2rem] font-black text-white leading-tight mb-3">
+                                    className="text-3xl lg:text-[2.2rem] font-black text-slate-900 leading-tight mb-3">
                                     Welcome<br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">
+                                    <span className="text-blue-600">
                                         back.
                                     </span>
                                 </motion.h1>
 
                                 <motion.p variants={fadeUp} initial="hidden" animate="visible" custom={2}
-                                    className="text-orange-200/45 text-sm leading-relaxed mb-8">
+                                    className="text-slate-600 text-sm leading-relaxed mb-7">
                                     Sign in to access your dashboard, manage your services, and grow your business.
                                 </motion.p>
 
@@ -299,12 +294,12 @@ const Signin = () => {
                             </div>
 
                             {/* Stats */}
-                            <div>
+                            <div className="mt-6">
                                 <motion.p variants={fadeUp} initial="hidden" animate="visible" custom={7}
-                                    className="text-orange-300/30 text-[10px] uppercase tracking-widest font-bold mb-3 flex items-center gap-1.5">
+                                    className="text-blue-600 text-[10px] uppercase tracking-widest font-bold mb-3 flex items-center gap-1.5">
                                     <HiSparkles size={11} /> Trusted by thousands
                                 </motion.p>
-                                <div className="flex gap-3">
+                                <div className="grid grid-cols-3 gap-2">
                                     <StatPill value="50K+" label="Active Users" delay={8} />
                                     <StatPill value="99.9%" label="Uptime" delay={9} />
                                     <StatPill value="4.9★" label="User Rating" delay={10} />
@@ -313,14 +308,14 @@ const Signin = () => {
                         </motion.div>
 
                         {/* ════ RIGHT PANEL ════ */}
-                        <div className="lg:w-7/12 flex flex-col justify-center p-8 lg:p-12">
+                        <div className="lg:w-7/12 flex flex-col justify-center p-8 lg:p-12 bg-white">
 
                             {/* Header */}
                             <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0} className="mb-7">
-                                <h2 className="text-2xl font-black text-white mb-1">Sign In</h2>
-                                <p className="text-orange-300/40 text-sm">
+                                <h2 className="text-2xl font-black text-slate-900 mb-1">Sign In</h2>
+                                <p className="text-slate-500 text-sm">
                                     New here?{' '}
-                                    <Link to="/signup" className="text-orange-400 hover:text-orange-300 font-semibold transition-colors duration-200">
+                                    <Link to="/signup" className="text-blue-600 hover:text-blue-700 font-semibold transition-colors duration-200">
                                         Create an account →
                                     </Link>
                                 </p>
@@ -334,9 +329,9 @@ const Signin = () => {
                                     { key: 'phone', Icon: MdPhone, label: 'Phone' },
                                 ].map(({ key, Icon, label }) => (
                                     <button key={key} type="button" onClick={() => setLoginMethod(key)}
-                                        className={`flex items-center gap-1.5 text-sm font-semibold pb-1 border-b-2 transition-all duration-300 ${loginMethod === key
-                                            ? 'border-orange-500 text-orange-400'
-                                            : 'border-transparent text-orange-300/30 hover:text-orange-300/55'
+                                        className={`flex items-center gap-1.5 text-sm font-semibold pb-1.5 border-b-2 transition-all duration-300 cursor-pointer ${loginMethod === key
+                                            ? 'border-blue-600 text-blue-600'
+                                            : 'border-transparent text-slate-400 hover:text-slate-700'
                                             }`}>
                                         <Icon size={15} /> {label}
                                     </button>
@@ -378,7 +373,7 @@ const Signin = () => {
                                         delay={1}
                                         rightEl={
                                             <button type="button" onClick={() => setShowPass(p => !p)}
-                                                className="text-orange-400/60 hover:text-orange-400 transition-colors duration-200">
+                                                className="text-slate-400 hover:text-slate-700 transition-colors duration-200 cursor-pointer">
                                                 {showPass ? <FiEyeOff size={15} /> : <FiEye size={15} />}
                                             </button>
                                         }
@@ -389,7 +384,18 @@ const Signin = () => {
                                 <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={2}
                                     className="flex justify-end">
                                     <button type="button"
-                                        className="text-orange-400/60 hover:text-orange-400 text-xs font-semibold transition-colors duration-200">
+                                        onClick={async () => {
+                                            if (!form.email) {
+                                                return toast.error('Enter your email address first to reset password.');
+                                            }
+                                            try {
+                                                await sendPasswordResetEmail(auth, form.email);
+                                                toast.success('Password reset email sent!');
+                                            } catch {
+                                                toast.error('Could not send reset email. Check your email address.');
+                                            }
+                                        }}
+                                        className="text-blue-600 hover:text-blue-700 text-xs font-semibold transition-colors duration-200 cursor-pointer">
                                         Forgot password?
                                     </button>
                                 </motion.div>
@@ -398,8 +404,8 @@ const Signin = () => {
                                 <motion.label variants={fadeUp} initial="hidden" animate="visible" custom={3}
                                     className="flex items-center gap-2.5 cursor-pointer group">
                                     <input type="checkbox"
-                                        className="w-4 h-4 rounded accent-orange-500 bg-white/5 border border-orange-500/30 cursor-pointer" />
-                                    <span className="text-orange-300/45 text-xs group-hover:text-orange-300/65 transition-colors duration-200">
+                                        className="w-4 h-4 rounded text-blue-600 bg-white border border-slate-300 cursor-pointer" />
+                                    <span className="text-slate-600 text-xs group-hover:text-slate-900 transition-colors duration-200">
                                         Keep me signed in
                                     </span>
                                 </motion.label>
@@ -408,11 +414,11 @@ const Signin = () => {
                                 <motion.button type="submit" disabled={loading}
                                     whileHover={{ scale: loading ? 1 : 1.015 }}
                                     whileTap={{ scale: loading ? 1 : 0.975 }}
-                                    className="w-full mt-2 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600
-                                        text-white font-bold text-sm shadow-lg shadow-orange-500/25
-                                        hover:shadow-orange-500/45 transition-all duration-300
+                                    className="w-full mt-2 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700
+                                        text-white font-bold text-sm shadow-lg shadow-blue-600/20
+                                        hover:from-blue-700 hover:to-blue-800 transition-all duration-300
                                         disabled:opacity-55 disabled:cursor-not-allowed
-                                        flex items-center justify-center gap-2">
+                                        flex items-center justify-center gap-2 cursor-pointer">
                                     {loading
                                         ? <><Spinner /> Signing In…</>
                                         : <>Sign In <FiArrowRight size={15} /></>
@@ -424,18 +430,18 @@ const Signin = () => {
                                 {/* Google */}
                                 <motion.button type="button" disabled={loading} onClick={handleGoogleSignin}
                                     whileHover={{ scale: 1.015 }} whileTap={{ scale: 0.975 }}
-                                    className="w-full py-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08]
-                                        border border-orange-500/15 hover:border-orange-500/35
-                                        text-white font-semibold text-sm transition-all duration-300
-                                        flex items-center justify-center gap-3 disabled:opacity-50">
-                                    <FaGoogle size={15} className="text-orange-400" />
+                                    className="w-full py-3.5 rounded-2xl bg-white hover:bg-slate-50
+                                        border border-slate-200 hover:border-blue-300
+                                        text-slate-700 font-semibold text-sm transition-all duration-300
+                                        flex items-center justify-center gap-3 disabled:opacity-50 cursor-pointer shadow-xs">
+                                    <FaGoogle size={15} className="text-blue-600" />
                                     Continue with Google
                                 </motion.button>
 
-                                <p className="text-center text-orange-300/30 text-xs pt-1">
+                                <p className="text-center text-slate-500 text-xs pt-1">
                                     Don't have an account?{' '}
                                     <Link to="/signup"
-                                        className="text-orange-400 hover:text-orange-300 font-semibold transition-colors duration-200">
+                                        className="text-blue-600 hover:text-blue-700 font-semibold transition-colors duration-200">
                                         Sign up free
                                     </Link>
                                 </p>

@@ -28,7 +28,11 @@ const ProductSection = () => {
                 products
             );
 
-            setAllProducts(prev => [...prev, ...products]);
+            setAllProducts(prev => {
+                const seen = new Set(prev.map(p => p._id));
+                const uniqueNew = products.filter(p => !seen.has(p._id));
+                return [...prev, ...uniqueNew];
+            });
 
             // If returned products are less than limit,
             // assume there are no more products.
@@ -47,16 +51,16 @@ const ProductSection = () => {
     }, [pageNumber]);
 
     return (
-        <div className="mx-4 mb-4 text-gray-950 bg-white shadow rounded-xl">
-            <div className="p-4">
-                <div className="mb-6">
-                    <h2 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                        <span className="w-2 h-5 bg-emerald-500 rounded-full inline-block"></span>
+        <div className="mx-2.5 sm:mx-4 mb-4 text-gray-950 bg-white shadow-sm border border-blue-100/50 rounded-2xl">
+            <div className="p-3 sm:p-4">
+                <div className="mb-4 sm:mb-6">
+                    <h2 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                        <span className="w-1.5 sm:w-2 h-4 sm:h-5 bg-blue-600 rounded-full inline-block"></span>
                         Latest Products
                     </h2>
-                    <p className="text-xs text-slate-500 mt-1">Exploring our latest products</p>
+                    <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1">Exploring our latest products</p>
                     {/* divider line */}
-                    <div className="w-full h-px bg-slate-200 mt-4"></div>
+                    <div className="w-full h-px bg-slate-200 mt-3 sm:mt-4"></div>
                 </div>
 
 
@@ -74,7 +78,7 @@ const ProductSection = () => {
                         <button
                             onClick={() => setPageNumber(prev => prev + 1)}
                             disabled={loading}
-                            className="mt-6 rounded bg-gray-950 px-4 py-2 text-sm font-medium tracking-wide text-white transition-colors duration-300 hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="mt-6 rounded bg-gray-950 px-4 py-2 text-sm font-medium tracking-wide text-white transition-colors duration-300 hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {loading ? 'Loading...' : 'Load More'}
                         </button>

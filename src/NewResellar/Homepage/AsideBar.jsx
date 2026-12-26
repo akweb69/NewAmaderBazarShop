@@ -4,6 +4,7 @@ import useCategories from '../Hooks/Categories';
 import { useNavigate } from 'react-router-dom'; // নেভিগেশনের জন্য হুক ইম্পোর্ট
 import { FiChevronRight, FiGrid } from 'react-icons/fi';
 import { RiFireFill } from 'react-icons/ri';
+import RefferCodeOffer from './RefferCodeOffer';
 
 const AsideBar = () => {
     const { isLoading, categories } = useCategories();
@@ -29,8 +30,8 @@ const AsideBar = () => {
             {/* Header */}
             {/* <div className="px-5 py-[22px] border-b border-slate-200 flex-shrink-0">
                 <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-green-100 border border-green-200 flex items-center justify-center">
-                        <FiGrid size={13} className="text-green-600" />
+                    <div className="w-7 h-7 rounded-lg bg-blue-100 border border-blue-200 flex items-center justify-center">
+                        <FiGrid size={13} className="text-blue-600" />
                     </div>
                     <span className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.18em]">
                         Categories
@@ -40,7 +41,7 @@ const AsideBar = () => {
 
             {/* Navigation List */}
             {/* scrollbar-thin সরিয়ে scrollbar-none অ্যাড করা হয়েছে যাতে স্ক্রোলবার হাইড থাকে */}
-            <div className="flex-1 overflow-y-auto hide-scrollbar px-3 py-3 space-y-0.5 scrollbar-none">
+            <div className="flex-1 overflow-y-auto hide-scrollbar px-3 py-3 pb-[150px] space-y-0.5 scrollbar-none">
 
                 {isLoading ? (
                     // Skeleton
@@ -68,7 +69,7 @@ const AsideBar = () => {
                                     className={`w-full flex items-center justify-between py-2.5 px-3 rounded-xl
                                         transition-all duration-200 group relative overflow-hidden
                                         ${isOpen
-                                            ? 'bg-green-50 border border-green-200 text-green-700 shadow-sm'
+                                            ? 'bg-blue-50 border border-blue-200 text-blue-700 shadow-sm'
                                             : 'border border-transparent text-slate-600 hover:text-slate-800 hover:bg-slate-100 hover:border-slate-200'
                                         }`}
                                 >
@@ -76,7 +77,7 @@ const AsideBar = () => {
                                     {isOpen && (
                                         <motion.span
                                             layoutId={`cat-glow-${category._id}`}
-                                            className="absolute inset-0 bg-gradient-to-r from-green-100 to-transparent rounded-xl pointer-events-none"
+                                            className="absolute inset-0 bg-gradient-to-r from-blue-100 to-transparent rounded-xl pointer-events-none"
                                         />
                                     )}
 
@@ -84,8 +85,8 @@ const AsideBar = () => {
                                     <div className="flex items-center gap-2.5 relative z-10 min-w-0">
                                         <div className={`w-7 h-7 rounded-lg overflow-hidden flex-shrink-0 border transition-all duration-200
                                             ${isOpen
-                                                ? 'border-green-300 ring-1 ring-green-200'
-                                                : 'border-slate-200 group-hover:border-green-200'
+                                                ? 'border-blue-300 ring-1 ring-blue-200'
+                                                : 'border-slate-200 group-hover:border-blue-200'
                                             }`}>
                                             <img
                                                 className="w-full h-full object-cover"
@@ -105,8 +106,8 @@ const AsideBar = () => {
                                         {hasSubcategories && (
                                             <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md transition-all duration-200
                                                 ${isOpen
-                                                    ? 'bg-green-100 text-green-600'
-                                                    : 'bg-slate-100 text-slate-400 group-hover:bg-green-100 group-hover:text-green-500'
+                                                    ? 'bg-blue-100 text-blue-600'
+                                                    : 'bg-slate-100 text-slate-400 group-hover:bg-blue-100 group-hover:text-blue-500'
                                                 }`}>
                                                 {category.subcategories.length}
                                             </span>
@@ -114,7 +115,7 @@ const AsideBar = () => {
                                         <motion.span
                                             animate={{ rotate: isOpen ? 90 : 0 }}
                                             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                                            className={`transition-colors ${isOpen ? 'text-green-500' : 'text-slate-300 group-hover:text-slate-400'}`}
+                                            className={`transition-colors ${isOpen ? 'text-blue-500' : 'text-slate-300 group-hover:text-slate-400'}`}
                                         >
                                             <FiChevronRight size={13} />
                                         </motion.span>
@@ -145,7 +146,7 @@ const AsideBar = () => {
                                                         onHoverStart={() => setHoveredSub(`${category._id}-${idx}`)}
                                                         onHoverEnd={() => setHoveredSub(null)}
                                                         className="relative text-left text-[12px] font-medium py-1.5 px-2.5 rounded-lg
-                                                            text-slate-600 hover:text-green-700 hover:bg-green-50
+                                                            text-slate-600 hover:text-blue-700 hover:bg-blue-50
                                                             transition-all duration-150 group/sub"
                                                     >
                                                         {/* Connector dot */}
@@ -161,7 +162,7 @@ const AsideBar = () => {
 
                                                         <span className="relative">
                                                             {sub}
-                                                            <span className="absolute bottom-0 left-0 h-px bg-green-400 w-0 group-hover/sub:w-full transition-all duration-200" />
+                                                            <span className="absolute bottom-0 left-0 h-px bg-blue-400 w-0 group-hover/sub:w-full transition-all duration-200" />
                                                         </span>
                                                     </motion.button>
                                                 ))}
@@ -177,6 +178,12 @@ const AsideBar = () => {
 
             {/* Bottom fade - light version */}
             <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white via-white to-transparent" />
+
+
+            {/* reffer code use option */}
+            <div className="absolute bottom-0 left-0 bg-white z-30">
+                <RefferCodeOffer />
+            </div>
         </div>
     );
 };

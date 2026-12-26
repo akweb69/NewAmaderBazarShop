@@ -16,12 +16,12 @@ const Notice = () => {
 
     return (
         <div className='w-full flex gap-1 items-center'>
-            <div className="bg-green-300/20 p-2">
-                <HiSpeakerphone className='text-2xl text-green-500' />
+            <div className="bg-blue-300/20 p-2">
+                <HiSpeakerphone className='text-2xl text-blue-500' />
 
             </div>
             <div className="">
-                <marquee className='text-sm text-green-500' direction='left' scrollamount="5">
+                <marquee className='text-sm text-blue-500' direction='left' scrollamount="5">
                     {notice ? notice?.text : 'No notice found'}
                 </marquee>
             </div>

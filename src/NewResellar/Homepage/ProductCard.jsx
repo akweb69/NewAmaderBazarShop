@@ -1,152 +1,180 @@
-import React from 'react';
-import { FiHeart, FiShoppingBag } from 'react-icons/fi'; // Added FiShoppingBag for the button
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FiHeart, FiShoppingBag, FiStar } from 'react-icons/fi';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../Context/MyContext';
 import toast from 'react-hot-toast';
 import axios from 'axios';
 import useWishlist from '../Hooks/useWishlist';
 
 const ProductCard = ({ product }) => {
-
     const base_url = import.meta.env.VITE_BASE_URL;
+    const [currencyRate] = useState(20);
+    const [isWishlisted, setIsWishlisted] = useState(false);
+    const [imgIndex, setImgIndex] = useState(0);
+
     const { currentUserLoading, currentUser } = useAuth();
-    const { wishlist,
-        isLoading,
-        refetch, } = useWishlist(currentUser?.email);
-
-
+    const { wishlist, refetch } = useWishlist(currentUser?.email);
+    const navigate = useNavigate();
+    const productUrl = `/product/${product?._id || product?.id}`;
+    const isInWishlist = isWishlisted || wishlist?.some(item => item.productId === product?._id);
 
     const handleAddToWishlist = async () => {
-        toast.loading("Adding to wishlist...");
-        // check user
         if (!currentUserLoading && !currentUser) {
-            toast.dismiss();
-            return toast.error("Please log in to add items to your wishlist.");
+            return toast.error("Please log in first.");
         }
-        else if (!currentUserLoading && currentUser) {
-            const wishlistData = {
-                productId: product?._id,
-                email: currentUser?.email,
-                product: product,
-            }
-            // step-1 check if the item is already in the wishlist
-            const alreadyInWishlist = wishlist?.some(item => item.productId === product?._id);
-            if (alreadyInWishlist) {
-                toast.dismiss();
-                return toast.error("Item already in wishlist.");
-            }
+        const alreadyInWishlist = wishlist?.some(item => item.productId === product?._id);
+        if (alreadyInWishlist) return toast.error("Already in wishlist.");
+
+        const wishlistData = {
+            productId: product?._id,
+            email: currentUser?.email,
+            product,
+            currencyRate,
+        };
+        const toastId = toast.loading("Adding...");
+        try {
             const response = await axios.post(`${base_url}/wishlist`, wishlistData);
-            // refetch the wishlist--->
             if (response.status === 200) {
-                toast.dismiss();
-                toast.success("Item added to wishlist!");
+                toast.success("Added to wishlist!", { id: toastId });
+                setIsWishlisted(true);
                 refetch();
+            } else {
+                toast.error("Failed.", { id: toastId });
             }
-            else {
-                toast.dismiss();
-                toast.error("Failed to add item to wishlist.");
-            }
-
+        } catch {
+            toast.error("Failed to add to wishlist.", { id: toastId });
         }
-    }
+    };
 
-
-
-
-
-
-
-
-
-
-    // Skeleton Loader (Updated to match the new modern card design)
+    // Skeleton
     if (!product) {
         return (
-            <div className="animate-pulse bg-white rounded-2xl border border-gray-100 overflow-hidden w-full">
-                <div className="bg-gray-200 aspect-square w-full"></div>
-                <div className="p-4 flex flex-col gap-3">
-                    <div className="h-4 bg-gray-200 rounded-full w-3/4"></div>
-                    <div className="h-4 bg-gray-200 rounded-full w-1/2"></div>
-                    <div className="h-10 bg-gray-200 rounded-xl w-full mt-2"></div>
+            <div className="animate-pulse w-full bg-white border border-gray-100 rounded-xl overflow-hidden">
+                <div className="bg-gray-100 aspect-square w-full" />
+                <div className="p-4 space-y-3">
+                    <div className="h-3 bg-gray-100 rounded w-3/4" />
+                    <div className="h-3 bg-gray-100 rounded w-1/3" />
+                    <div className="h-9 bg-gray-100 rounded-lg w-full mt-4" />
                 </div>
             </div>
         );
     }
 
-    // Extracting data from props
-    const sellPrice = product?.sku?.[0]?.sell_price;
-    const originalPrice = product?.sku?.[0]?.original_price;
-
-    // Calculating discount percentage
+    const images = product?.main_imgs?.length ? product.main_imgs : ["https://placehold.co/400x400?text=No+Image"];
+    const sellPrice = Math.round(product?.sku?.[0]?.sell_price * currencyRate);
+    const originalPrice = Math.round(product?.sku?.[0]?.original_price * currencyRate);
     const discount = originalPrice && sellPrice < originalPrice
         ? Math.round(((originalPrice - sellPrice) / originalPrice) * 100)
         : 0;
+    const rating = Number(product?.rating || 4.4).toFixed(1);
 
     return (
-        <div className="group bg-white rounded-md border border-gray-100  hover:shadow-md hover:-translate-y-1 transition-all duration-300 overflow-hidden w-full">
+        <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+            onClick={() => navigate(productUrl)}
+            className="group relative w-full bg-white border border-gray-200 rounded-xl overflow-hidden hover:border-orange-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-all duration-300 cursor-pointer"
+        >
+            {/* IMAGE */}
+            <div
+                className="relative overflow-hidden bg-gray-50 aspect-[4/3]"
+            >
+                <AnimatePresence mode="wait">
+                    <motion.img
+                        key={imgIndex}
+                        src={images[imgIndex]}
+                        alt={product?.title}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+                    />
+                </AnimatePresence>
 
-            {/* --- IMAGE AREA --- */}
-            <div className="relative aspect-square max-h-full overflow-hidden bg-gray-50">
-                {/* Product Image with enhanced zoom */}
-                <img
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                    src={product?.main_imgs?.[0] || "https://placehold.co/400x400?text=Product"}
-                    alt={product?.title}
-                />
-
-                {/* Subtle gradient overlay on hover for depth */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                {/* Modern Gradient Discount Badge */}
+                {/* Discount badge — minimal pill */}
                 {discount > 0 && (
-                    <span className="absolute top-2 left-2 z-10 bg-gradient-to-r from-rose-500 to-pink-500 text-white text-[8px] font-bold px-2 py-1 rounded-full shadow-lg tracking-wide">
-                        -{discount}% OFF
+                    <span className="absolute top-2.5 left-2.5 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full tracking-wide">
+                        -{discount}%
                     </span>
                 )}
 
-                {/* Floating Wishlist Button (Moved to top-right for modern look) */}
-                <button
-                    onClick={() => handleAddToWishlist()}
-                    type="button"
+                {/* Rating badge — compact corner pill */}
+                <span className="absolute bottom-2 right-2 bg-white/95 backdrop-blur-sm text-gray-800 text-[10px] font-semibold px-1.5 py-0.5 rounded-md shadow-sm flex items-center gap-0.5 border border-gray-100">
+                    <FiStar className="w-2.5 h-2.5 text-amber-400" style={{ fill: 'currentColor' }} />
+                    {rating}
+                </span>
+
+                {/* Wishlist */}
+                <motion.button
+                    whileTap={{ scale: 0.88 }}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleAddToWishlist();
+                    }}
                     aria-label="Add to wishlist"
-                    className="absolute top-2 right-2 z-10 bg-white/90 backdrop-blur-sm p-1 rounded-full shadow-md hover:bg-red-50 hover:scale-110 transition-all duration-300 group/heart cursor-pointer"
-                // onClick={() => handleToggleWishlist(product?._id || product?.id)} 
+                    className="absolute top-3 right-3 p-2 bg-white border border-gray-200 rounded-full shadow-sm hover:border-red-300 transition-colors duration-200 cursor-pointer"
                 >
-                    <FiHeart className="w-3 h-3 text-gray-600 group-hover/heart:text-red-500 transition-colors" />
-                </button>
+                    <FiHeart
+                        className={`w-3.5 h-3.5 transition-colors duration-200 ${isInWishlist ? 'text-red-500' : 'text-gray-400 hover:text-red-400'}`}
+                        style={isInWishlist ? { fill: 'currentColor' } : {}}
+                    />
+                </motion.button>
+
+                {/* Multi-image hover dots */}
+                {images.length > 1 && (
+                    <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1">
+                        {images.slice(0, 4).map((_, i) => (
+                            <button
+                                key={i}
+                                onClick={(e) => e.stopPropagation()}
+                                onMouseEnter={() => setImgIndex(i)}
+                                onMouseLeave={() => setImgIndex(0)}
+                                className={`rounded-full transition-all duration-200 ${imgIndex === i ? 'w-3.5 h-1.5 bg-orange-500' : 'w-1.5 h-1.5 bg-gray-300'}`}
+                            />
+                        ))}
+                    </div>
+                )}
             </div>
 
-            {/* --- CONTENT AREA --- */}
-            <div className="p-2 flex flex-col gap-1">
+            {/* CONTENT */}
+            <div className="p-2.5 flex flex-col gap-0.5">
 
-                {/* Product Title */}
-                <h2 className="text-sm font-semibold text-gray-800 line-clamp-2 min-h-[40px] leading-snug group-hover:text-green-600 transition-colors">
+                {/* Category */}
+                {product?.main_category && (
+                    <p className="text-[9px] font-semibold text-orange-400 uppercase tracking-[0.12em] truncate">
+                        {product.main_category}
+                    </p>
+                )}
+
+                {/* Title */}
+                <h2 className="text-xs font-medium text-gray-800 leading-tight line-clamp-2 min-h-[30px]">
                     {product?.title}
                 </h2>
 
-                {/* Price Section */}
-                <div className="flex items-baseline gap-2 mt-auto">
-                    <span className="text-xl font-bold text-gray-900">
-                        ৳{sellPrice}
-                    </span>
+                {/* Price */}
+                <div className="flex items-baseline gap-1.5 mt-0.5">
+                    <span className="text-base font-bold text-gray-900">৳{sellPrice}</span>
                     {discount > 0 && (
-                        <span className="text-sm text-gray-400 line-through font-normal">
-                            ৳{originalPrice}
-                        </span>
+                        <span className="text-[11px] text-gray-400 line-through">৳{originalPrice}</span>
                     )}
                 </div>
 
-                {/* Modern CTA Button with Icon */}
-                <Link
-                    to={`/product/${product?._id || product?.id}`}
-                    className="w-full py-2 bg-gray-900 hover:bg-green-500 text-white text-xs font-semibold rounded transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-green-200"
-                >
-                    <FiShoppingBag className="w-4 h-4" />
-                    Buy Now
+                {/* CTA */}
+                <Link to={productUrl} className="block w-full mt-1.5" onClick={(e) => e.stopPropagation()}>
+                    <motion.div
+                        whileHover={{ backgroundColor: '#ea580c' }}
+                        whileTap={{ scale: 0.97 }}
+                        className="w-full py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-colors duration-200 cursor-pointer"
+                    >
+                        <FiShoppingBag className="w-3 h-3" />
+                        Buy Now
+                    </motion.div>
                 </Link>
-
             </div>
-        </div>
+        </motion.div>
     );
 };
 
